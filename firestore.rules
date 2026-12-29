@@ -30,13 +30,13 @@ service cloud.firestore {
     }
 
     // The way in: give the right code once and you stay in. Nobody can read the code from the app.
-    // The owner keeps it in the Firebase console, in club, invite, code. Under 8 letters, or none at all, lets nobody in.
+    // The owner keeps it in the Firebase console, in club, invite, code. Under 4 letters, or none at all, lets nobody new in.
     match /members/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['code', 'at'])
         && request.resource.data.code is string
-        && request.resource.data.code.size() >= 8
+        && request.resource.data.code.size() >= 4
         && request.resource.data.code == get(/databases/$(database)/documents/club/invite).data.code.lower().trim()
         && request.resource.data.at == request.time;
     }

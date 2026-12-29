@@ -15,7 +15,10 @@ if((await Y(getDoc(doc(A,'members/ann')))).exists())throw Error('already in');
 for(const bad of[M('wrong code here'),M(''),M(5),M('made-up drop code',{email:'made-up'}),{code:'made-up drop code'},{at:now()},M('made-up drop code',{at:Timestamp.fromMillis(0)})])await N(setDoc(doc(A,'members/ann'),bad));
 await N(setDoc(doc(B,'members/ann'),M('made-up drop code')));await N(setDoc(doc(X,'members/ann'),M('made-up drop code')));await N(setDoc(doc(Z,'members/anon'),M('made-up drop code')));
 for(const p of['club/invite','members/bob'])await N(getDoc(doc(A,p)));await N(setDoc(doc(A,'club/invite'),{code:'new code here'}));
-for(const v of[{code:''},{code:'drop'},{},{code:7}]){await code(v);for(const t of['','drop'])await N(setDoc(doc(A,'members/ann'),M(t)))}await code({code:'made-up drop code'});
+for(const v of[{code:''},{code:'dro'},{},{code:7}]){await code(v);for(const t of['','dro','drop'])await N(setDoc(doc(A,'members/ann'),M(t)))}
+// a four-letter code works. Once the owner empties it, nobody new gets in, and people already in stay in
+const D=env.authenticatedContext('dee',G).firestore();await code({code:'Rain'});await N(setDoc(doc(D,'members/dee'),M('leaf')));await Y(setDoc(doc(D,'members/dee'),M('rain')));
+await code({code:''});await Y(getDocs(collection(D,'posts')));for(const t of['','rain'])await N(setDoc(doc(A,'members/ann'),M(t)));await code({code:'made-up drop code'});
 for(const[d,u]of[[A,'ann'],[B,'bob'],[C,'cy']])await Y(setDoc(doc(d,'members/'+u),M('made-up drop code')));await N(setDoc(doc(A,'members/ann'),M('made-up drop code')));await N(deleteDoc(doc(A,'members/ann')));await N(getDocs(collection(A,'members')));
 // people: a name and a level, only your own
 const W=(d,u,x={})=>setDoc(doc(d,'people/'+u),{name:'Ann',lv:2,at:now(),...x});await Y(W(A,'ann'));await Y(W(A,'ann',{name:'Annie',lv:3}));await Y(getDocs(collection(B,'people')));await N(getDocs(collection(X,'people')));await N(W(B,'ann'));

@@ -46,10 +46,12 @@ Friends needs a free Firebase project. Until you do this, everything else still 
 3. In Authentication, open **Settings**, then **Authorized domains**, and add your Netlify address without the `https://`.
 4. Open **Firestore Database** and create a database in **production mode**.
 5. Open its **Rules** tab. Replace everything there with what's in `firestore.rules`, then publish. Don't skip this one. It's what keeps strangers out.
-6. In Firestore, start a collection called `club`. Add a document with the ID `invite`, and give it a text field called `code`. That's your invite code. It has to be at least 8 characters.
+6. In Firestore, start a collection called `club`. Add a document with the ID `invite`, and give it a text field called `code`. That's your invite code. It has to be at least 4 characters.
 7. In **Project settings**, add a web app. Copy its config into `config.js`, following the example there.
 8. Push the change. If Netlify stops the build over the Firebase key, the fix is written in `netlify.toml`. That key is meant to be public.
 9. Open your site, go to Friends, sign in, and type the code. Then send friends the address and the code.
+
+**Once your friends are in, close the door.** A short code is easy to guess. In Firestore, open `club`, then `invite`, and empty the `code` value. Everyone already in stays in, and nobody new can join. To let someone in later, put a code back for a few minutes.
 
 **To help run the group:** in Firebase, open Authentication and copy your User UID. In Firestore, start a collection called `mods` and add an empty document with that UID as its ID. Now you can see reports and remove posts.
 
