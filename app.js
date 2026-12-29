@@ -7,8 +7,6 @@ const BOW=['#ff9b9b','#ffbd7a','#ffe27a','#9fe0a8','#8ed3f2','#a7b3ff','#dca8f2'
 const D=Object.fromEntries(DROPS.map(d=>[d.id,d])),SETS=window.LESSONS,CARD={};
 SETS.forEach(l=>l.c.forEach((c,i)=>{const id=l.id+'-'+(i+1);CARD[id]={...c,id,set:l.id}}));
 const DATES=[['Jan 4','Week 1 starts'],['Jan 15','Priority date to apply to UNC Charlotte and ECU'],['May 14','UNC Charlotte summer term opens'],['May 17','ECU first summer session opens']];
-// What weeks 7 to 18 will cover. content/PLAN.md has the pages to write them from. Take a line out once its week is in drops.js.
-const NEXT=[['7','Power and fairness','#ffd3d3'],['8','Money and policy','#ffe0bd'],['9','Disability, gender, and coming to a new country','#fff0ae'],['10','Listening and first visits','#c9efcf'],['11','Understanding mental health','#c4e8fa'],['12','Keeping people safe','#d7dcff'],['13','Helping people change','#f0dcfa'],['14','Trauma and healing','#ffd3d3'],['15','Everyday tools that help','#ffe0bd'],['16','Reading a study without panic','#fff0ae'],['17','Is it working?','#c9efcf'],['18','Getting ready for day one','#c4e8fa']];
 let tab='today',Z=null,drafts=[],downloads=null,sample=null,ctl=null;
 
 /* ---- sums ---- */
@@ -44,7 +42,7 @@ function drawToday(){
   if(full)h=`<div class="today" style="background:${w.c}">${ART.svg('d06')}<h1>One stripe left</h1><p class="hk">You read all six drops in "${esc(w.t)}." Look back at the week to finish the rainbow. There's no score.</p><button class="go" data-a="week" data-w="${w.id}"${wait}>Look back at the week</button></div>`;
   else if(now&&next)h=`<div class="today" style="background:${D[now[0]].wk&&w.c}">${ART.svg(now[0])}<p class="sub">Today's drop is in. Take this with you:</p><p class="take">${esc(D[now[0]].take)}</p><button data-a="share" data-r="drop/${now[0]}">Tell a friend</button><button class="text" data-a="read" data-d="${next.id}">Read another one</button></div>`;
   else if(next)h=`<div class="today" style="background:${WEEKS[next.wi].c}">${ART.svg(next.id)}<h1>${esc(next.t)}</h1><p class="hk">${esc(next.hook)}</p><button class="go" data-a="read" data-d="${next.id}"${wait}>${STORE.ready?`Find out, ${mins(next)} min`:'Finding your place'}</button></div>`;
-  else h=`<div class="today" style="background:#fff0ae">${ART.svg('d36')}<h1>You've read them all</h1><p class="hk">That's every drop so far. New weeks are on the way. You can reread any of them on Path.</p></div>`;
+  else h=`<div class="today" style="background:#fff0ae">${ART.svg('d36')}<h1>You've read them all</h1><p class="hk">That's all ${DROPS.length} drops. Reread any of them on Path, or see what researchers just found out.</p><button class="go" data-tab="news">Open News</button></div>`;
   if(due.length)h+=`<div class="look"><div><h2>Remember ${due.length===1?'this':'these'}?</h2><p class="sub">${some(due.length,'quick question')} from drops you've read. Peeking is fine.</p></div><button data-a="look"${wait}>Try it</button></div>`;
   h+=`<button class="lv" data-tab="friends"><span><b>${esc(L.name)}</b>${L.next?`, ${some(L.left,'point')} to ${esc(L.next)}`:''}</span><span class="pb"><i style="width:${Math.max(4,L.part*100)}%"></i></span></button>`;
   if(STORE.ready&&!Object.keys(S.read).length)h+='<button class="text" data-a="move">Already started on another device?</button>';
@@ -55,14 +53,30 @@ function examMap(){if(typeof EXAM==='undefined')return'';let g='';
 function drawPath(){const cur=weekNow();
   $('v-path').innerHTML=`<div class="band" style="background:var(--sky)"><div class="wrap"><h1>One drop a day</h1><p>Six drops and one look back make a week. The dates are there if you want to go along with friends. Go faster, go slower, skip around. Nothing locks.</p><ul class="dates">${DATES.map(d=>`<li><b>${d[0]}</b><span>${d[1]}</span></li>`).join('')}</ul></div></div>`
   +WEEKS.map((w,i)=>{const n=weekN(w),six=w.l.every(d=>read(d.id));return`<details class="wk" style="--c:${w.c}"${w===cur?' open':''}><summary><div class="wrap wkh"><div><h2>${i+1}. ${esc(w.t)}</h2><p class="sub">${w.d}. ${esc(w.i)}</p></div><b>${n===7?'Done':n?n+' in':''}</b></div></summary><div class="wrap wkb">${w.l.map(d=>`<button data-a="read" data-d="${d.id}">${ART.svg(d.id)}<span>${esc(d.t)}</span>${read(d.id)?`<span class="ok">${ic('check')}</span>`:'<span></span>'}</button>`).join('')}<button data-a="week" data-w="${w.id}"${six?'':' disabled'}>${ART.svg('d06')}<span>Look back at the week${six?'':'. Opens after six drops'}</span>${S.wk[w.id]?`<span class="ok">${ic('check')}</span>`:'<span></span>'}</button></div></details>`}).join('')
-  +(NEXT.length?`<div class="band" style="background:#fff"><div class="wrap"><h2>Coming next</h2><p class="sub">Planned, not written yet.</p><ul class="next">${NEXT.map(n=>`<li style="--c:${n[2]}"><b>Week ${n[0]}.</b> ${n[1]}</li>`).join('')}</ul></div></div>`:'')
-  +examMap()+`<div class="band"><div class="wrap"><h2>Where it comes from</h2><p>Every drop ends with its source and page numbers. Many are short, plain versions of three free textbooks, changed from the originals:</p><ul class="src">${Object.values(SOURCES).filter(s=>s.cc).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a></li>`).join('')}</ul><p style="margin-top:12px">Those books are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, so the drops made from them are too. Free to share, not to sell. This is for learning. It isn't legal or clinical advice, and it isn't run by any school, NASW, or ASWB.</p></div></div>`}
+  +examMap()+`<div class="band"><div class="wrap"><h2>Where it comes from</h2><p>Every drop ends with its source. Many are short, plain versions of three free textbooks, changed from the originals:</p><ul class="src">${Object.values(SOURCES).filter(s=>s.cc).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a></li>`).join('')}</ul><p style="margin-top:12px">Those books are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, so the drops made from them are too. Free to share, not to sell. This is for learning. It isn't legal or clinical advice, and it isn't run by any school, NASW, or ASWB.</p></div></div>`}
 function drawWords(){const q=$('find').value.trim().toLowerCase(),all=metWords(),seen={},l=all.filter(x=>!seen[x.w]&&(seen[x.w]=1)&&(!q||(x.w+' '+x.m).toLowerCase().includes(q))).sort((a,b)=>a.w<b.w?-1:1);
   $('w-sub').textContent=all.length?`${some(Object.keys(seen).length||new Set(all.map(x=>x.w)).size,'word')} so far. Tap a drop to see one in place.`:'Read a drop and its new words land here.';$('find').hidden=!all.length;
   $('w-list').innerHTML=l.map(x=>`<div class="wd"><b>${esc(nice(x.w))}</b><p>${esc(x.m)}</p><button class="text" data-a="read" data-d="${x.d.id}">${esc(x.d.t)}</button></div>`).join('')||(all.length?'<p class="msg">No word matches that.</p>':'');
   $('decks').innerHTML=SETS.map(s=>{const d=DROPS.find(x=>x.deck?.includes(s.id)),ids=s.c.map((_,i)=>s.id+'-'+(i+1)),n=ids.filter(live).length;return`<button data-a="deck" data-s="${s.id}"><span>${esc(s.t)}<br><small>${d?(read(d.id)?'Goes with "':'Read "')+esc(d.t)+(read(d.id)?'"':'" first'):'A step harder. Best after week 3'}</small></span><small>${n?n+' of 7':'7 cards'}</small></button>`}).join('');
   const m=ownIds();$('mine').innerHTML=m.length?`<div class="row" style="justify-content:space-between;margin-top:14px"><h2>Your cards</h2><button data-a="deck" data-s="own">Practice them</button></div>`+m.map(i=>{const c=S.own[i];return`<div class="wd"><b>${esc(c.s||c.q)}</b><p>${esc(c.o?c.o[0]:c.a)}</p><button class="text" data-a="edit" data-id="${esc(i)}">Edit</button> &nbsp; <button class="text" data-a="del" data-id="${esc(i)}">Delete</button></div>`}).join(''):''}
-const nice=w=>({irb:'IRB',aces:'ACEs',lcsw:'LCSW',lcswa:'LCSWA'}[w]||w[0].toUpperCase()+w.slice(1));
+// News: studies written up by hand, then the newest ones straight from PubMed. Opening one isn't tracked, saved or worth points.
+let topic='',newsTry=0;
+const pmLink=n=>`https://pubmed.ncbi.nlm.nih.gov/${n}/`;
+const kindTag=k=>`<span class="kd">${esc(NEWS.KINDS[k][0])}</span>`;
+function drawNews(){
+  $('n-tp').innerHTML=[['','All'],...Object.entries(NEWS.TOPICS)].map(([k,n])=>`<button data-a="topic" data-k="${k}" aria-pressed="${k===topic}">${esc(n)}</button>`).join('');
+  $('n-l').innerHTML=NEWS.PICKS.filter(p=>!topic||p.on===topic).map(p=>`<details class="nw"><summary><span><b>${esc(p.t)}</b><small>${kindTag(p.k)} ${esc(p.j)}, ${p.y}</small></span></summary><div>
+    <h3>What they asked</h3><p>${esc(p.ask)}</p><h3>What they found</h3><p>${esc(p.found)}</p><h3>Be careful</h3><p>${esc(p.care)}</p><p class="cq"><b>A class might ask:</b> ${esc(p.q)}</p>
+    <p class="ref">${esc(p.who)} and others. ${esc(p.title)}. ${esc(p.j)}, ${p.y}. <a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Read the study</a> or <a href="${pmLink(p.pm)}" target="_blank" rel="noopener">see its summary on PubMed</a>. Some studies cost money, and a school or public library can often get them free.</p>
+    ${D[p.see]?`<button data-a="read" data-d="${p.see}">Goes with: ${esc(D[p.see].t)}</button>`:''}</div></details>`).join('');
+  drawLatest()}
+async function drawLatest(){const el=$('n-new'),me=++newsTry;
+  if(window.claude){el.innerHTML='<p class="msg">This list needs the internet, and the copy inside Claude can\'t reach PubMed. It works on the website.</p>';return}
+  if(!el.children.length)el.innerHTML='<p class="msg">Asking PubMed for the newest ones.</p>';
+  try{const r=await NEWS.latest(STORE.dayOf());if(me!==newsTry)return;
+    el.innerHTML=(r.old?`<p class="msg">PubMed didn't answer, so this is the list from ${esc(r.day)}.</p>`:'')+`<ul class="nl">${r.l.map(x=>`<li><a href="${pmLink(x.pm)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${kindTag(x.k)} ${esc(x.j)}${x.d?', '+esc(x.d):''}</small></li>`).join('')}</ul>`}
+  catch{if(me===newsTry)el.innerHTML='<p class="msg">The list didn\'t load. You may be offline, or PubMed may be busy.</p><button data-a="again">Try again</button>'}}
+const nice=w=>({irb:'IRB',aces:'ACEs',lcsw:'LCSW',lcswa:'LCSWA',ptsd:'PTSD',cbt:'CBT',snap:'SNAP',tanf:'TANF',ada:'ADA'}[w]||w[0].toUpperCase()+w.slice(1));
 function drawMe(){const L=lvl(),got=CLUB.BADGES.filter(b=>S.bad[b[0]]),not=CLUB.BADGES.filter(b=>!S.bad[b[0]]).slice(0,3);
   $('mebox').innerHTML=`<div class="mecard">${ART.dewey(L.i)}<div><p class="sub">Level ${L.i+1}</p><h1>${esc(L.name)}</h1><div class="pb" style="margin:8px 0 5px;background:#fff"><i style="width:${Math.max(4,L.part*100)}%"></i></div><p class="sub">${L.next?`${some(L.left,'point')} to ${esc(L.next)}`:'You made it to the top'}</p></div></div>
   <div class="row" style="margin-top:12px"><button data-a="share" data-r="level/${L.i}">Share my level</button><button class="text" data-a="how">How levels work</button></div>
@@ -70,8 +84,8 @@ function drawMe(){const L=lvl(),got=CLUB.BADGES.filter(b=>S.bad[b[0]]),not=CLUB.
   <button class="text" data-a="move" style="margin-top:12px">Use another phone or computer</button>`}
 function draw(){
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  for(const t of['today','path','words','friends'])$('v-'+t).hidden=t!==tab;
-  if(tab==='today')drawToday();if(tab==='path')drawPath();if(tab==='words')drawWords();if(tab==='friends'){drawMe();SOCIAL.open()}}
+  for(const t of['today','path','news','words','friends'])$('v-'+t).hidden=t!==tab;
+  if(tab==='today')drawToday();if(tab==='path')drawPath();if(tab==='news')drawNews();if(tab==='words')drawWords();if(tab==='friends'){drawMe();SOCIAL.open()}}
 // Saving can redraw a page while someone is using it, so only the ones without fields or open panels follow along
 const follow=()=>{if(!Z){if(tab==='today')drawToday();else if(tab==='friends')drawMe()}};
 function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);draw();$('main').scrollTop=0}
@@ -197,6 +211,7 @@ const A={
   card:b=>{const x=Z.it[Z.i];STORE.count(live(x.id)?'r':'n');rate(x.id,b.dataset.g==='1');if(b.dataset.g==='0'&&!x.again)Z.it.push({id:x.id,ord:[0,1,2],again:true});next()},
   term:b=>{const on=b.getAttribute('aria-expanded')==='true',p=b.closest('p'),o=p.parentNode.querySelector('.df');p.querySelectorAll('.tm').forEach(t=>t.setAttribute('aria-expanded','false'));o?.remove();if(on)return;b.setAttribute('aria-expanded','true');const w=D[b.dataset.d].w.find(x=>x[0]===b.dataset.t);if(w){const e=document.createElement('p');e.className='df';e.textContent=nice(w[0])+': '+w[1];p.after(e)}},
   flag:b=>{b.setAttribute('aria-pressed',STORE.flag(b.dataset.id));b.lastChild.textContent=b.getAttribute('aria-pressed')==='true'?'Marked to check':'Something look off?'},
+  topic:b=>{topic=b.dataset.k;drawNews();$('n-tp').querySelector('[aria-pressed=true]').focus()},again:()=>{$('n-new').innerHTML='';drawLatest()},
   more:()=>{Z.more=true;paint()},less:()=>{Z.more=false;paint()},move:moveSheet,bring:bringIn,
   packed:async()=>{const m=$('mv-m');try{await navigator.clipboard.writeText(packed);m.textContent='Copied. Now open Daily Drop on the other device and paste it there.'}catch{const t=$('mv-t');t.value=packed;t.focus();t.select();m.textContent='Your code is in the box. Copy it from there.'}},
   share:b=>shareSheet(b.dataset.r),shut,pic:b=>getPic(b.dataset.r,b),

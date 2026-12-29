@@ -18,7 +18,9 @@ The authors didn't review or approve this app. Some pictures in the books belong
 
 ## Other sources
 
-The NASW Code of Ethics, North Carolina law, CDC pages, and the ASWB exam pages are described in our own words and linked. They belong to their owners, and the license above doesn't cover them. The exam area names come from the ASWB Examination Guidebook (2026).
+The NASW Code of Ethics, state and federal law, government pages, journal articles, and the ASWB exam pages are described in our own words and linked. They belong to their owners, and the license above doesn't cover them. The exam area names come from the ASWB Examination Guidebook (2026).
+
+The studies on the News page belong to their authors and journals. The app describes them in its own words and links to them. The live list comes from PubMed, run by the US National Library of Medicine, which didn't make or approve this app.
 
 ## Code and drawings
 

@@ -29,6 +29,7 @@ Don't break these, even if a request seems to call for it. Ask first.
 | `cards.js` | Optional flashcards |
 | `art.js` | One small drawing per drop, plus Dewey the raindrop |
 | `club.js` | Levels, points, achievements |
+| `news.js` | News: studies in plain words, and the live list from PubMed |
 | `store.js` | Saving, and the progress code |
 | `app.js` | Pages, reading a drop, taps |
 | `social.js` | The Friends group |
@@ -54,6 +55,15 @@ There's no framework and no build tool. Keep it that way.
 - Say what a study found, not more. If experts disagree, say so.
 - Laws and licensing rules change. Name the state, and check the official page.
 - Don't copy sentences from books, exam guides, or practice tests.
+
+## News
+
+- Only peer-reviewed studies that are listed in PubMed. No blogs, press releases, or opinion pieces.
+- Read the study's summary on PubMed before you write about it. Check that it hasn't been taken back.
+- Say what kind of study it is, what it found, and what to be careful about. "Went with" isn't "caused."
+- Small, mixed, or "it didn't work" findings belong here too.
+- The live list may only ask PubMed. Never send it anything about the reader.
+- A study isn't about anyone the reader knows. Don't turn one into advice for a person or family.
 
 ## Before you say it's done
 

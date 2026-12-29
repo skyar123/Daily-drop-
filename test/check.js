@@ -1,7 +1,7 @@
 /* Checks every drop, the levels and the file lists. Run: npm test
    Errors stop things from working or break a promise the app makes. Notes are worth a look but can be fine. */
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),rd=f=>fs.readFileSync(path.join(root,f),'utf8');
-const{SOURCES,WEEKS,DROPS,EXAM}=require('../drops.js'),CLUB=require('../club.js');
+const{SOURCES,WEEKS,DROPS,EXAM}=require('../drops.js'),CLUB=require('../club.js'),NEWS=require('../news.js');
 global.window={};const ART=new Function('window',rd('art.js')+';return ART')({}),LESSONS=(()=>{const w={};new Function('window',rd('cards.js'))(w);return w.LESSONS})();
 const bad=[],note=[],err=(w,t)=>bad.push(w+': '+t),hm=(w,t)=>note.push(w+': '+t);
 const AVOID=['holistic','navigate','leverage','ecosystem','journey','unpack','passionate','seamlessly'];
@@ -30,6 +30,15 @@ DROPS.forEach((d,n)=>{const W=d.id,all=[d.t,d.note||'',d.hook,...d.s.flatMap(s=>
 if(longest/qs>.45)err('questions',`the right answer is the longest one ${longest} times out of ${qs}, so people could guess`);
 const bi=CLUB.BADGES.map(b=>b[0]);if(new Set(bi).size!==bi.length)err('club','badge id used twice');for(const b of CLUB.BADGES){if(!/^[a-z]{2,12}$/.test(b[0]))err('club','badge id '+b[0]+' must be 2 to 12 small letters');if(!ids.has(b[1]))err('club',b[0]+' points to a missing drawing')}
 CLUB.LEVELS.forEach((l,i,a)=>{if(i&&l[0]<=a[i-1][0])err('club','levels must go up')});
+// News: every study needs a way to look it up, and a line on what to be careful about
+{const pms=new Set(),dois=new Set();for(const p of NEWS.PICKS){const W='news '+p.pm;
+  for(const k of['pm','doi','on','k','t','title','who','j','y','ask','found','care','q','see'])if(!p[k])err(W,'missing '+k);
+  if(!/^\d{6,9}$/.test(p.pm))err(W,'pm should be a PubMed number');if(!/^10\.\d{4,9}\/\S+$/.test(p.doi))err(W,'doi should start with 10. and have no spaces');
+  if(pms.has(p.pm)||dois.has(p.doi))err(W,'the same study twice');pms.add(p.pm);dois.add(p.doi);
+  if(!NEWS.TOPICS[p.on])err(W,'no topic '+p.on);if(!NEWS.KINDS[p.k])err(W,'no kind '+p.k);if(!ids.has(p.see))err(W,'no drop '+p.see);
+  const mine=[p.t,p.ask,p.found,p.care,p.q];for(const t of[...mine,p.title]){if(/[\u2013\u2014]/.test(t))err(W,'has a long dash: '+t.slice(0,50))}for(const t of mine)for(const a of AVOID)if(new RegExp('\\b'+a,'i').test(t))err(W,'uses "'+a+'"');
+  if(/\b(proves?|proven that|cures?|guarantee)/i.test([p.t,p.found].join(' ')))err(W,'says more than one study can');
+  const n=wordsIn([p.ask,p.found,p.care].join(' ')),g=grade([p.ask,p.found,p.care].join(' '));if(n>170)err(W,n+' words, keep it under 170');if(g>9.5)hm(W,'reads at about grade '+g.toFixed(1))}}
 // Offline: the list sw.js keeps has to match the files that go online
 const kept=[...(rd('sw.js').match(/FILES=\[([^\]]*)\]/)?.[1]||'').matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>f!=='./');
 for(const f of kept)if(!fs.existsSync(path.join(root,f)))err('sw.js',f+' is on the offline list but missing');
@@ -37,7 +46,7 @@ if(/addAll|FILES/.test(rd('sw.js'))&&!rd('netlify.toml').includes(' sw.js '))err
 // Everything the page loads has to be on the list of files that go online, and nothing private may be
 const html=rd('index.html'),need=[...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|png|webmanifest))"/g)].map(m=>m[1]);
 if(fs.existsSync(path.join(root,'netlify.toml'))){const t=rd('netlify.toml');for(const f of need){if(!kept.includes(f))err('sw.js',f+' is not on the offline list');if(!fs.existsSync(path.join(root,f)))err('files',f+' is missing');if(!t.includes(f))err('files',f+' is not on the list in netlify.toml')}if(/sources|\.pdf|\.txt/.test((t.match(/for f in ([^;]+);/)||[])[1]||''))err('files','netlify.toml would put study files online')}
-for(const f of['index.html','app.js','social.js','club.js','store.js','README.md','AGENTS.md','content/PLAN.md']){const t=rd(f);if(/[\u2013\u2014]/.test(t))err(f,'has a long dash');for(const a of AVOID)if(new RegExp('>[^<]*\\b'+a,'i').test(t))err(f,'uses "'+a+'"')}
+for(const f of['index.html','app.js','social.js','club.js','news.js','store.js','README.md','AGENTS.md','content/PLAN.md']){const t=rd(f);if(/[\u2013\u2014]/.test(t))err(f,'has a long dash');for(const a of AVOID)if(new RegExp('>[^<]*\\b'+a,'i').test(t))err(f,'uses "'+a+'"')}
 console.log(`${WEEKS.length} weeks, ${DROPS.length} drops, ${qs} questions, ${Object.keys(firstUse).length} words. Right answer is longest ${longest} of ${qs} times.`);
 if(note.length)console.log('\nWorth a look:\n  '+note.join('\n  '));
 if(bad.length){console.log('\nTo fix:\n  '+bad.join('\n  '));process.exit(1)}console.log('\nAll good.');

@@ -2,7 +2,9 @@
 
 One small social work idea a day, for people starting from zero. Each drop is a short story, plain words, a real-life moment, and one easy question about what you just read.
 
-There are 36 drops so far, enough for six weeks. Flashcards are optional. Points never go down, and missing a day costs nothing.
+There are 108 drops, enough for 18 weeks at six a week. Flashcards are optional. Points never go down, and missing a day costs nothing.
+
+The **News** page has real, peer-reviewed studies: some written up in plain words, and a live list of the newest ones from PubMed.
 
 ## Try it on your computer
 
@@ -57,9 +59,11 @@ Friends needs a free Firebase project. Until you do this, everything else still 
 
 **What Friends can see:** the name you pick, your level, what you post, and a reading count if you tap **Add mine**. Your saved progress never leaves your device through Friends.
 
-## Add more weeks
+## Keep it fresh
 
-`content/PLAN.md` has ideas for weeks 7 to 18. `.agents/workflows/write-week.md` has the steps for writing one. `AGENTS.md` has the rules for anyone, or any AI, working on this app.
+All 18 weeks are written. `content/PLAN.md` lists the facts that go stale, like benefit rules and state laws, and how to add a study to News. `.agents/workflows/write-week.md` has the steps for writing another week. `AGENTS.md` has the rules for anyone, or any AI, working on this app.
+
+The "Just in" list on News updates by itself, at most once a day, and only when someone opens the page. It asks PubMed the same question for everyone and sends nothing about the reader. The plain-words studies change only when someone edits `news.js`.
 
 ## Keep out of this repo
 

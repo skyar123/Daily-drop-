@@ -38,6 +38,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-today" viewBox="0 0 24 24"><path d="M12 3c3 5 6 7 6 11a6 6 0 0 1-12 0c0-4 3-6 6-11z"/></symbol>
 <symbol id="i-path" viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 3-5 5 10zM17 4.500a2 2 0 1 0 .01 0"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></symbol>
 <symbol id="i-words" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></symbol>
 <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="3.500"/><circle cx="17" cy="9.500" r="2.500"/><path d="M2 20c0-4 3-6.500 6.500-6.500S15 16 15 20M16 14.500c3.500 0 6 2 6 5.500"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -55,8 +56,8 @@ claude-header b{font:600 18px var(--head);margin-right:auto}
 #save{font-size:13px;color:var(--soft)}
 main{flex:1;overflow-y:auto;overflow-x:hidden}
 main section{padding-bottom:30px}
-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line)}
-nav button{border-radius:0;background:none;display:grid;justify-items:center;gap:2px;font-size:14px;padding:8px 0 9px;color:var(--soft)}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line)}
+nav button{border-radius:0;background:none;display:grid;justify-items:center;gap:2px;font-size:14px;padding:8px 0 9px;color:var(--soft);min-width:0}
 nav button[aria-current=page]{color:var(--plum);box-shadow:inset 0 4px 0 #dca8f2}
 </style>
 <div id="app">
@@ -113,6 +114,21 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 <section id="v-path" hidden></section>
 
 <style>
+.tp{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.tp button{padding:8px 14px;font-size:16px}.tp [aria-pressed=true]{background:var(--plum);color:#fff}
+.nw{background:#fff;border-radius:20px;margin-top:10px}.nw summary{display:grid;grid-template-columns:1fr 26px;gap:10px;align-items:center;padding:14px 16px;border-radius:20px}.nw summary::after{content:"+";font:600 26px var(--head);text-align:center}.nw[open] summary::after{content:"\2212"}
+.nw summary b{font:600 19px/1.22 var(--head);display:block}.nw small,.nl small{display:block;margin-top:6px;font-size:15px;color:var(--soft)}
+.kd{display:inline-block;background:#e9e3ff;color:var(--ink);border-radius:9px;padding:1px 9px;margin-right:4px}
+.nw>div{padding:0 16px 16px;display:grid;gap:4px}.nw h3{font-size:16px;color:var(--pink);margin-top:8px}.nw .cq{background:#fff2cf;border-radius:14px;padding:10px 14px;margin-top:10px}.nw .ref{margin:10px 0 8px;overflow-wrap:anywhere}
+.nl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.nl li{background:#fff;border-radius:16px;padding:12px 16px;overflow-wrap:anywhere}.nl a{font-weight:700}
+.kl{margin:10px 0 0;padding-left:18px}
+</style>
+<section id="v-news" hidden>
+  <div class="band" style="background:#d7dcff"><div class="wrap"><h1>News you could bring to class</h1><p>Real studies about the things social workers do, in plain words. Every one is from a journal where other experts check the work first. No blogs, no ads, no opinion pieces.</p><div class="tp" id="n-tp" role="group" aria-label="Pick a topic"></div><div id="n-l"></div></div></div>
+  <div class="band" style="background:#fff0ae"><div class="wrap"><h2>Just in</h2><p>The newest ones, straight from PubMed, the US government's library of health research. The titles are the journals' own, so they can be hard to read. That's normal. Nobody has put these in plain words yet.</p><div id="n-new" aria-live="polite"></div></div></div>
+  <div class="band"><div class="wrap"><h2>How a study gets on this page</h2><ul class="kl"><li>It's in a peer-reviewed journal and listed on PubMed.</li><li>It hasn't been taken back by the journal.</li><li>The "Just in" list has only two kinds: fair tests, where chance picks the groups, and studies of studies.</li></ul><p style="margin-top:10px">Checked by experts doesn't mean right. One study is one brick. The plain-words ones were written from each study's summary, so read the whole thing before you use it in a paper. None of this is advice for one person or family.</p></div></div>
+</section>
+
+<style>
 .wd{background:#fff;border-radius:16px;padding:12px 16px;margin-top:7px}.wd b{font:600 18px var(--head)}.wd button{min-height:0;padding:2px 0;font-size:15px}
 .dks{display:grid;gap:7px;margin-top:12px}
 .dks button{display:grid;grid-template-columns:1fr auto;gap:12px;text-align:left;width:100%;align-items:center}.dks small{font:14px var(--body);color:var(--soft)}
@@ -159,6 +175,7 @@ details.mk>summary::after{content:"+";font-size:28px}details.mk[open]>summary::a
 <nav id="tabs" aria-label="Sections">
 <button data-tab="today"><svg class="i"><use href="#i-today"/></svg>Today</button>
 <button data-tab="path"><svg class="i"><use href="#i-path"/></svg>Path</button>
+<button data-tab="news"><svg class="i"><use href="#i-news"/></svg>News</button>
 <button data-tab="words"><svg class="i"><use href="#i-words"/></svg>Words</button>
 <button data-tab="friends"><svg class="i"><use href="#i-friends"/></svg>Friends</button>
 </nav>
@@ -210,6 +227,7 @@ dialog h2{font-size:23px;margin-bottom:10px}dialog button:not(.go):not(.text),.d
 <script src="cards.js"></script>
 <script src="art.js"></script>
 <script src="club.js"></script>
+<script src="news.js"></script>
 <script src="store.js"></script>
 <script src="config.js"></script>
 <script src="social.js"></script>
