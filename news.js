@@ -91,7 +91,9 @@ const QUERY=`(${JOURNALS.map(j=>`"${j}"[ta]`).join(' OR ')}) AND (meta-analysis[
 const API='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',KEEP='daily-drop-news-1';
 const kindOf=t=>t.some(x=>/meta-analysis|systematic review/i.test(x))?'review':'trial';
 const plain=s=>{const d=new DOMParser().parseFromString(String(s||''),'text/html');return(d.body.textContent||'').replace(/\s*[\u2013\u2014]\s*/g,': ').replace(/\s+/g,' ').trim().replace(/\.$/,'').slice(0,320)};
-async function ask(tool,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+tool+'?'+new URLSearchParams({db:'pubmed',retmode:'json',...q}),{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function once(tool,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(API+tool+'?'+new URLSearchParams({db:'pubmed',retmode:'json',...q}),{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+// PubMed is sometimes too busy for a moment, so try one more time before giving up
+const ask=(tool,q)=>once(tool,q).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>once(tool,q)));
 const saved=()=>{try{const x=JSON.parse(localStorage.getItem(KEEP));return Array.isArray(x?.l)&&x.l.length?x:null}catch{return null}};
 // Asks PubMed at most once a day. It sends the search above and nothing about the reader. Gives back {l: list, day, old: true if it couldn't refresh}
 async function latest(day){const k=saved();if(k?.day===day)return k;
