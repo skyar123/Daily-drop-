@@ -26,7 +26,7 @@ const F=window.FSRS,sched=F.fsrs(F.generatorParameters({request_retention:.9,ena
 // Puts a card or question back in line. good is true or false; nobody is asked to rate themselves.
 function rate(id,good){const s=S.st[id],now=new Date(),c=s&&!s.z?{due:new Date(s.due),stability:s.s,difficulty:s.d,elapsed_days:s.e||0,scheduled_days:s.i||0,learning_steps:0,reps:s.n,lapses:s.l,state:s.t,last_review:new Date(s.last)}:F.createEmptyCard(now),r=sched.repeat(c,now)[good?3:1].card;
   STORE.put(id,{due:+r.due,s:r.stability,d:r.difficulty,e:r.elapsed_days,i:r.scheduled_days,n:r.reps,l:r.lapses,t:r.state,last:+now,first:live(id)?s.first:STORE.dayOf(),miss:good?0:1,z:0})}
-const lookDue=()=>{const e=endToday(),t=STORE.dayOf();return Object.keys(S.st).filter(i=>/^d\d+-/.test(i)&&live(i)&&D[i.split('-')[0]]&&S.st[i].due<=e&&STORE.dayOf(new Date(S.st[i].last))!==t).sort((a,b)=>S.st[a].due-S.st[b].due).slice(0,3)};
+const lookDue=()=>{const e=endToday(),t=STORE.dayOf();return Object.keys(S.st).filter(i=>/^d\d+-/.test(i)&&live(i)&&D[i.split('-')[0]]&&D[i.split('-')[0]].ck[i.split('-')[1]-1]&&S.st[i].due<=e&&STORE.dayOf(new Date(S.st[i].last))!==t).sort((a,b)=>S.st[a].due-S.st[b].due).slice(0,3)};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---- drawing ---- */
@@ -47,12 +47,16 @@ function drawToday(){
   else h=`<div class="today" style="background:#fff0ae">${ART.svg('d36')}<h1>You've read them all</h1><p class="hk">That's every drop so far. New weeks are on the way. You can reread any of them on Path.</p></div>`;
   if(due.length)h+=`<div class="look"><div><h2>Remember ${due.length===1?'this':'these'}?</h2><p class="sub">${some(due.length,'quick question')} from drops you've read. Peeking is fine.</p></div><button data-a="look"${wait}>Try it</button></div>`;
   h+=`<button class="lv" data-tab="friends"><span><b>${esc(L.name)}</b>${L.next?`, ${some(L.left,'point')} to ${esc(L.next)}`:''}</span><span class="pb"><i style="width:${Math.max(4,L.part*100)}%"></i></span></button>`;
+  if(STORE.ready&&!Object.keys(S.read).length)h+='<button class="text" data-a="move">Already started on another device?</button>';
   $('panel').innerHTML=h}
+// Which exam areas each week touches. A week is filled in once you've read one of its drops there. No score on purpose.
+function examMap(){if(typeof EXAM==='undefined')return'';let g='';
+  return`<details class="wk ex" style="--c:#e9e3ff"><summary><div class="wrap wkh"><div><h2>How this fits the exam</h2><p class="sub">Years away, and here if you're curious.</p></div><b></b></div></summary><div class="wrap exb"><p>The Masters and Clinical licensing exams cover the same ten areas. Here's where each week touches them. A filled week is one you've started there.</p>${EXAM.map(a=>{const l=WEEKS.map((w,i)=>[i+1,w.l.filter(d=>d.on?.includes(a.id)),w.c]).filter(x=>x[1].length),h=a.g===g?'':`<h3>${esc(g=a.g)}</h3>`;return`${h}<div class="ea"><b>${esc(a.p)}</b><small>${a.id}. ${esc(a.n)}</small><p>${l.length?l.map(([n,ds,c])=>{const on=ds.some(d=>read(d.id));return`<span class="${on?'on':''}" style="--w:${c}">Week ${n}${on?'<span class="vh">, started</span>':''}</span>`}).join(''):'<i>Coming in later weeks</i>'}</p></div>`}).join('')}<p class="sub">Areas are from the <a href="https://www.aswb.org/exam/" target="_blank" rel="noopener">ASWB Examination Guidebook</a>, 2026. This app isn't exam prep, and reading a drop doesn't mean you're ready for its area.</p></div></details>`}
 function drawPath(){const cur=weekNow();
   $('v-path').innerHTML=`<div class="band" style="background:var(--sky)"><div class="wrap"><h1>One drop a day</h1><p>Six drops and one look back make a week. The dates are there if you want to go along with friends. Go faster, go slower, skip around. Nothing locks.</p><ul class="dates">${DATES.map(d=>`<li><b>${d[0]}</b><span>${d[1]}</span></li>`).join('')}</ul></div></div>`
   +WEEKS.map((w,i)=>{const n=weekN(w),six=w.l.every(d=>read(d.id));return`<details class="wk" style="--c:${w.c}"${w===cur?' open':''}><summary><div class="wrap wkh"><div><h2>${i+1}. ${esc(w.t)}</h2><p class="sub">${w.d}. ${esc(w.i)}</p></div><b>${n===7?'Done':n?n+' in':''}</b></div></summary><div class="wrap wkb">${w.l.map(d=>`<button data-a="read" data-d="${d.id}">${ART.svg(d.id)}<span>${esc(d.t)}</span>${read(d.id)?`<span class="ok">${ic('check')}</span>`:'<span></span>'}</button>`).join('')}<button data-a="week" data-w="${w.id}"${six?'':' disabled'}>${ART.svg('d06')}<span>Look back at the week${six?'':'. Opens after six drops'}</span>${S.wk[w.id]?`<span class="ok">${ic('check')}</span>`:'<span></span>'}</button></div></details>`}).join('')
   +(NEXT.length?`<div class="band" style="background:#fff"><div class="wrap"><h2>Coming next</h2><p class="sub">Planned, not written yet.</p><ul class="next">${NEXT.map(n=>`<li style="--c:${n[2]}"><b>Week ${n[0]}.</b> ${n[1]}</li>`).join('')}</ul></div></div>`:'')
-  +`<div class="band"><div class="wrap"><h2>Where it comes from</h2><p>Every drop ends with its source and page numbers. Many are short, plain versions of three free textbooks, changed from the originals:</p><ul class="src">${Object.values(SOURCES).filter(s=>s.cc).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a></li>`).join('')}</ul><p style="margin-top:12px">Those books are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, so the drops made from them are too. Free to share, not to sell. This is for learning. It isn't legal or clinical advice, and it isn't run by any school, NASW, or ASWB.</p></div></div>`}
+  +examMap()+`<div class="band"><div class="wrap"><h2>Where it comes from</h2><p>Every drop ends with its source and page numbers. Many are short, plain versions of three free textbooks, changed from the originals:</p><ul class="src">${Object.values(SOURCES).filter(s=>s.cc).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a></li>`).join('')}</ul><p style="margin-top:12px">Those books are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, so the drops made from them are too. Free to share, not to sell. This is for learning. It isn't legal or clinical advice, and it isn't run by any school, NASW, or ASWB.</p></div></div>`}
 function drawWords(){const q=$('find').value.trim().toLowerCase(),all=metWords(),seen={},l=all.filter(x=>!seen[x.w]&&(seen[x.w]=1)&&(!q||(x.w+' '+x.m).toLowerCase().includes(q))).sort((a,b)=>a.w<b.w?-1:1);
   $('w-sub').textContent=all.length?`${some(Object.keys(seen).length||new Set(all.map(x=>x.w)).size,'word')} so far. Tap a drop to see one in place.`:'Read a drop and its new words land here.';$('find').hidden=!all.length;
   $('w-list').innerHTML=l.map(x=>`<div class="wd"><b>${esc(nice(x.w))}</b><p>${esc(x.m)}</p><button class="text" data-a="read" data-d="${x.d.id}">${esc(x.d.t)}</button></div>`).join('')||(all.length?'<p class="msg">No word matches that.</p>':'');
@@ -62,7 +66,8 @@ const nice=w=>({irb:'IRB',aces:'ACEs',lcsw:'LCSW',lcswa:'LCSWA'}[w]||w[0].toUppe
 function drawMe(){const L=lvl(),got=CLUB.BADGES.filter(b=>S.bad[b[0]]),not=CLUB.BADGES.filter(b=>!S.bad[b[0]]).slice(0,3);
   $('mebox').innerHTML=`<div class="mecard">${ART.dewey(L.i)}<div><p class="sub">Level ${L.i+1}</p><h1>${esc(L.name)}</h1><div class="pb" style="margin:8px 0 5px;background:#fff"><i style="width:${Math.max(4,L.part*100)}%"></i></div><p class="sub">${L.next?`${some(L.left,'point')} to ${esc(L.next)}`:'You made it to the top'}</p></div></div>
   <div class="row" style="margin-top:12px"><button data-a="share" data-r="level/${L.i}">Share my level</button><button class="text" data-a="how">How levels work</button></div>
-  <h2 style="margin-top:20px">Achievements</h2><div class="bds">${got.map(b=>`<button data-a="share" data-r="badge/${b[0]}">${ART.svg(b[1])}${esc(b[2])}<small>Share</small></button>`).join('')}${not.map(b=>`<button class="new" disabled>${ART.svg(b[1])}${esc(b[2])}<small>${esc(b[3])}</small></button>`).join('')}</div>`}
+  <h2 style="margin-top:20px">Achievements</h2><div class="bds">${got.map(b=>`<button data-a="share" data-r="badge/${b[0]}">${ART.svg(b[1])}${esc(b[2])}<small>Share</small></button>`).join('')}${not.map(b=>`<button class="new" disabled>${ART.svg(b[1])}${esc(b[2])}<small>${esc(b[3])}</small></button>`).join('')}</div>
+  <button class="text" data-a="move" style="margin-top:12px">Use another phone or computer</button>`}
 function draw(){
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   for(const t of['today','path','words','friends'])$('v-'+t).hidden=t!==tab;
@@ -73,11 +78,11 @@ function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'',
 
 /* ---- the stage: reading a drop, a look back, or flashcards ---- */
 const quizItem=(id,q)=>({id,q,ord:shuffle([0,1,2])});
-function openDrop(id){const d=D[id];if(!d)return;Z={kind:'drop',id,i:0,was:lvl().i,p0:CLUB.points(tally()),first:!read(id),p:[['hook'],...d.s.map((_,i)=>['s',i]),['ex'],...d.ck.map((_,i)=>['ck',i]),['end']],ck:d.ck.map((q,i)=>({...quizItem(`${id}-${i+1}`,q),pick:null}))};paint()}
+function openDrop(id){const d=D[id];if(!d)return;Z={kind:'drop',id,i:0,was:lvl().i,p0:CLUB.points(tally()),first:!read(id),p:[['hook'],...d.s.map((_,i)=>['s',i]),['ex'],...d.ck.map((_,i)=>['ck',i]),['end']],ck:d.ck.map((q,i)=>({...quizItem(`${id}-${i+1}`,q),pick:null})),x:d.x?{...quizItem(id,d.x),pick:null}:null};paint()}
 function openLook(ids,wk){Z={kind:'look',wk,i:0,was:lvl().i,p0:CLUB.points(tally()),it:ids.map(id=>{const[a,b]=id.split('-');return{...quizItem(id,D[a].ck[b-1]),d:D[a],pick:null}})};paint()}
 function openDeck(set){const l=SETS.find(s=>s.id===set),e=endToday(),ids=l?l.c.map((_,i)=>l.id+'-'+(i+1)):ownIds();let a=ids.filter(i=>!live(i));if(a.length<7)a=[...a,...ids.filter(i=>live(i)&&S.st[i].due<=e)];if(!a.length)a=ids;a=a.slice(0,10);if(!a.length)return;
   Z={kind:'deck',set,t:l?l.t:'Your cards',i:0,shown:false,pick:null,was:lvl().i,p0:CLUB.points(tally()),it:a.map(id=>({id,ord:shuffle([0,1,2])}))};paint()}
-const optsHtml=(q,x)=>`<div class="opts">${x.ord.filter(o=>q.o[o]).map(o=>{const t=x.pick==null?'':o===0?'yes':o===x.pick?'no':'';return`<button data-a="pick" data-o="${o}" class="${t}"${x.pick!=null?' disabled':''}>${t?`<b>${t==='yes'?'This one':'You picked'}</b>`:''}${esc(q.o[o])}</button>`}).join('')}</div>`;
+const optsHtml=(q,x)=>`<div class="opts">${x.ord.filter(o=>q.o[o]).map(o=>{const t=x.pick==null?'':o===0?'yes':o===x.pick?'no':'';return`<button data-a="pick" data-o="${o}" class="${t}"${x.pick!=null?' disabled':''}>${t?`<b>${t==='yes'?'This one':'You picked'}</b>`:''}${esc(q.o[o])}${t!=='yes'&&x.pick!=null&&q.n?`<small>${esc(q.n[o-1])}</small>`:''}</button>`}).join('')}</div>`;
 const whyHtml=(q,x)=>x.pick==null?'':`<p class="why"><b>${x.pick===0?'Yes.':'Not quite, and that\'s fine.'}</b> ${esc(q.w)}</p>`;
 const flagHtml=id=>`<button class="flag" data-a="flag" data-id="${esc(id)}" aria-pressed="${!!S.flags[id]?.on}">${ic('flag')}${S.flags[id]?.on?'Marked to check':'Something look off?'}</button>`;
 const btn=(a,t,x='')=>`<button class="go" data-a="${a}"${x}>${t}</button>`;
@@ -89,7 +94,8 @@ function paint(focus){
     if(k==='s'){const s=d.s[i];m=`<h2>${esc(s.h)}</h2><p class="big">${terms(s.p,d)}</p>${Z.id==='d01'&&i===1?'<p class="ref">Tap a highlighted word to see what it means.</p>':''}`;a=btn('next','Next')}
     if(k==='ex'){m=`<h2>Picture this</h2><p class="big">${terms(d.ex,d)}</p>`;a=btn('next','Next')}
     if(k==='ck'){const x=Z.ck[i],q=d.ck[i];m=`<p class="ref">Quick one, from what you just read</p><p class="q">${esc(q.q)}</p>${optsHtml(q,x)}${whyHtml(q,x)}`;a=x.pick==null?'<p>Tap one. There\'s no score.</p>':btn('next','Next')}
-    if(k==='end'){const w=WEEKS[d.wi],s=weekN(w);m=`<div class="pg end" style="padding:0;animation:none"><svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${s} of 7 stripes">${bowFor(w,s)}</svg><p class="sub">Take this with you</p><p class="take">${esc(d.take)}</p>${cheer()}${d.w.length?`<p class="sub">New words</p><div class="row" style="justify-content:center">${d.w.map(x=>`<span class="chip">${esc(nice(x[0]))}</span>`).join('')}</div>`:''}<p class="ref">From ${srcLine(d)}.</p>${flagHtml(d.id)}</div>`;a=`<button data-a="share" data-r="drop/${d.id}">Talk about it</button>${btn('close','Done')}`}}
+    if(k==='end'&&Z.more){m=`<p class="ref">A trickier one, just for fun</p><p class="q">${esc(d.x.q)}</p>${optsHtml(d.x,Z.x)}${whyHtml(d.x,Z.x)}`;a=Z.x.pick==null?'<button data-a="less">Not now</button>':btn('less','Back to your drop')}
+    else if(k==='end'){const w=WEEKS[d.wi],s=weekN(w);m=`<div class="pg end" style="padding:0;animation:none"><svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${s} of 7 stripes">${bowFor(w,s)}</svg><p class="sub">Take this with you</p><p class="take">${esc(d.take)}</p>${cheer()}${Z.x?`<button class="more" data-a="more">${Z.x.pick==null?'Try a trickier one':'See the trickier one again'}</button>`:''}${d.w.length?`<p class="sub">New words</p><div class="row" style="justify-content:center">${d.w.map(x=>`<span class="chip">${esc(nice(x[0]))}</span>`).join('')}</div>`:''}<p class="ref">From ${srcLine(d)}.</p>${flagHtml(d.id)}</div>`;a=`<button data-a="share" data-r="drop/${d.id}">Talk about it</button>${btn('close','Done')}`}}
   if(Z.kind==='look'){n=Z.it.length;const x=Z.it[Z.i];
     if(x){c=WEEKS[x.d.wi].c;m=`<p class="ref">From "${esc(x.d.t)}"</p><p class="q">${esc(x.q.q)}</p>${x.peek?`<p class="df">${esc(x.d.take)}</p>`:''}${optsHtml(x.q,x)}${whyHtml(x.q,x)}`;a=x.pick==null?(x.peek?'<p>Tap one.</p>':'<button data-a="peek">Remind me first</button>'):btn('next','Next')}
     else{const w=Z.wk&&WEEKS.find(v=>v.id===Z.wk);m=`<div class="pg end" style="padding:0;animation:none">${w?`<svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${weekN(w)} of 7 stripes">${bowFor(w,weekN(w))}</svg><h1>Full rainbow</h1><p class="big">That's all of "${esc(w.t)}."</p>`:`${ART.dewey(lvl().i)}<h1>Nice looking back</h1><p class="big">Anything you missed will come around again.</p>`}${cheer()}</div>`;a=btn('close','Done')}}
@@ -108,6 +114,7 @@ function next(){Z.i++;
   if(Z.kind==='look'&&!Z.it[Z.i]&&Z.wk)STORE.mark('wk',Z.wk);
   Z.shown=false;paint()}
 function pick(o){
+  if(Z.more){if(Z.x.pick==null){Z.x.pick=o;paint('still')}return} // just for fun, so nothing is saved
   if(Z.kind==='drop'){const x=Z.ck[Z.p[Z.i][1]];if(x.pick!=null)return;x.pick=o;if(!live(x.id))rate(x.id,o===0)}
   else{const x=Z.it[Z.i];if(x.pick!=null)return;x.pick=o;if(Z.kind==='look'){if(o===0&&S.st[x.id]?.miss)STORE.count('f');rate(x.id,o===0);STORE.count('l')}else{STORE.count(live(x.id)?'r':'n');rate(x.id,o===0)}}
   paint('still')}
@@ -142,6 +149,16 @@ async function getPic(ref,b){b.disabled=true;const m=$('sh-m');try{const cv=awai
     else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();m.textContent='Saved to your downloads.'}
     else{m.textContent='Press and hold the picture to save it.';m.after(cv)}}
   catch(e){if(e?.name!=='AbortError'&&e?.code!=='declined')m.textContent='The picture didn\'t save. Try again, or copy the words.'}b.disabled=false}
+
+/* ---- moving to another phone or computer ---- */
+// The code is made when the sheet opens, because Safari only lets a tap copy something that's ready
+let packed='';
+async function moveSheet(){packed='';
+  sheet('Use another phone or computer',`<p>One long code holds everything you've read and earned. Copy it here, then paste it there. Nothing gets erased on either one.</p><div class="row" style="margin-top:12px"><button class="go" data-a="packed" id="mv-c" disabled>Copy my code</button></div><p class="sub" style="margin-top:8px">It holds cards you made too, so send it only to yourself.</p><label for="mv-t">Got a code? Paste it here</label><textarea id="mv-t" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button data-a="bring">Bring it in</button></div><p class="msg" id="mv-m" role="status"></p><button class="text" data-a="shut">Close</button>`);
+  try{const c=await STORE.pack();packed=c;const b=$('mv-c');if(b)b.disabled=false}catch{const m=$('mv-m');if(m)m.textContent='The code couldn\'t be made. Try again in a minute.'}}
+async function bringIn(b){const m=$('mv-m'),t=$('mv-t').value;if(!t.trim()){m.textContent='Paste a code in the box first.';return}
+  b.disabled=true;try{const r=await STORE.merge(t);awards();shut();draw();toast(r.drops?some(r.drops,'drop')+' brought over':'All caught up')}
+  catch{b.disabled=false;m.textContent='That code didn\'t work, so nothing changed. Copy the whole thing and try again.'}}
 
 /* ---- your own cards ---- */
 const mk=t=>$('mk-msg').textContent=t;
@@ -180,6 +197,8 @@ const A={
   card:b=>{const x=Z.it[Z.i];STORE.count(live(x.id)?'r':'n');rate(x.id,b.dataset.g==='1');if(b.dataset.g==='0'&&!x.again)Z.it.push({id:x.id,ord:[0,1,2],again:true});next()},
   term:b=>{const on=b.getAttribute('aria-expanded')==='true',p=b.closest('p'),o=p.parentNode.querySelector('.df');p.querySelectorAll('.tm').forEach(t=>t.setAttribute('aria-expanded','false'));o?.remove();if(on)return;b.setAttribute('aria-expanded','true');const w=D[b.dataset.d].w.find(x=>x[0]===b.dataset.t);if(w){const e=document.createElement('p');e.className='df';e.textContent=nice(w[0])+': '+w[1];p.after(e)}},
   flag:b=>{b.setAttribute('aria-pressed',STORE.flag(b.dataset.id));b.lastChild.textContent=b.getAttribute('aria-pressed')==='true'?'Marked to check':'Something look off?'},
+  more:()=>{Z.more=true;paint()},less:()=>{Z.more=false;paint()},move:moveSheet,bring:bringIn,
+  packed:async()=>{const m=$('mv-m');try{await navigator.clipboard.writeText(packed);m.textContent='Copied. Now open Daily Drop on the other device and paste it there.'}catch{const t=$('mv-t');t.value=packed;t.focus();t.select();m.textContent='Your code is in the box. Copy it from there.'}},
   share:b=>shareSheet(b.dataset.r),shut,pic:b=>getPic(b.dataset.r,b),
   copy:async b=>{try{await navigator.clipboard.writeText(words(b.dataset.r));$('sh-m').textContent='Copied.'}catch{$('sh-m').textContent=words(b.dataset.r)}},
   post:async b=>{b.disabled=true;const ok=await SOCIAL.post({ref:b.dataset.r,text:$('sh-t').value.trim()});if(ok){shut();toast('Posted to Friends')}else{b.disabled=false;$('sh-m').textContent='That didn\'t post. Try again in a minute.'}},
@@ -203,6 +222,7 @@ function boot(d){
   SOCIAL.start(pub);paint();
   if(window.claude?.use){claude.use('downloads').then(x=>downloads=x).catch(()=>{});claude.use('sample').then(x=>sample=x).catch(()=>{})}
   STORE.connect(t=>$('save').textContent=t,follow)}
+if('serviceWorker'in navigator&&!window.claude&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,drafts,Z,text:$('mk-text').value,src:$('mk-src').value}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 return pub})();

@@ -1,6 +1,6 @@
 # Only the app's own files go online. This is a list on purpose, so notes, textbooks and tools never do.
 [build]
-  command = "rm -rf dist && mkdir dist && cp index.html app.js art.js cards.js club.js config.js drops.js fsrs.js social.js store.js manifest.webmanifest dist/ && cp -r icons dist/"
+  command = "rm -rf dist && mkdir dist && cp index.html app.js art.js cards.js club.js config.js drops.js fsrs.js social.js store.js sw.js manifest.webmanifest dist/ && cp -r icons dist/"
   publish = "dist"
 
 # Netlify's secret scanner may stop the build over Firebase's web key, which is public and has to be in the page.
