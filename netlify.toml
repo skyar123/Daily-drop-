@@ -3,10 +3,10 @@
   command = "rm -rf dist && mkdir dist && cp index.html app.js art.js cards.js club.js config.js drops.js fsrs.js social.js store.js sw.js manifest.webmanifest dist/ && cp -r icons dist/"
   publish = "dist"
 
-# Netlify's secret scanner may stop the build over Firebase's web key, which is public and has to be in the page.
-# If it does, take the # off the next two lines and paste your key from config.js. Never put a real secret here.
-# [build.environment]
-#   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "your apiKey from config.js"
+# Netlify's secret scanner can stop the build over Firebase's web key, which is public and has to be in the page.
+# This tells it that one key is fine. If the apiKey in config.js changes, change it here too. Never put a real secret here.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyDBa2dTcyibaeqeQIET41Afn04_ucEa3l0"
 
 [[headers]]
   for = "/*"
