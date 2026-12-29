@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+# Textbooks and page text stay on your computer
+sources/
+*.pdf
+# Student records never belong here
+*StudentData*
+*.zip
+firestore-debug.log

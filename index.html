@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Drop</title>
+<meta name="claude:search" content="A daily social work lesson for complete beginners. Each drop teaches one small idea in plain words with a drawing, a real-life moment and one easy question. It has a word list, gentle look backs, levels with a raindrop character, achievements to share, a Friends page and optional flashcards. Pastel rainbow over mountains, one stripe per drop. Similar to Duolingo or a word of the day app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+/* Pastel on purpose, in both themes. Plum ink, mint ground, seven rainbow stripes. */
+:root{color-scheme:light;--ink:#33254f;--soft:#5d5078;--mint:#dcf5e6;--line:#cfe6da;--plum:#4b2e83;--pink:#b3205f;--sky:#c9e9ff;--head:Fredoka,"Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.5 var(--body);overflow:hidden}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.14;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:16px;padding:10px 18px;cursor:pointer;background:#fff;font-family:var(--head);font-weight:500}
+button.go{background:var(--plum);color:#fff;font-size:19px;padding:13px 22px}
+button.text{background:none;padding-left:4px;padding-right:4px;text-decoration:underline;text-underline-offset:3px;color:var(--plum)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+a{color:var(--plum)}
+input,textarea,select{width:100%;border:2px solid #cfc5f3;border-radius:14px;padding:11px 14px;background:#fff;font-size:16px}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.band{padding:24px 0}.band h1{font-size:33px;margin-bottom:8px}.band h2{font-size:23px;margin-bottom:6px}
+.sub{color:var(--soft);font-size:15px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{margin-top:10px;font-size:16px}.vh{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-today" viewBox="0 0 24 24"><path d="M12 3c3 5 6 7 6 11a6 6 0 0 1-12 0c0-4 3-6 6-11z"/></symbol>
+<symbol id="i-path" viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 3-5 5 10zM17 4.500a2 2 0 1 0 .01 0"/></symbol>
+<symbol id="i-words" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></symbol>
+<symbol id="i-friends" viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="3.500"/><circle cx="17" cy="9.500" r="2.500"/><path d="M2 20c0-4 3-6.500 6.500-6.500S15 16 15 20M16 14.500c3.500 0 6 2 6 5.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></symbol>
+</defs></svg>
+
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+claude-header{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;background:var(--sky);flex:none;--claude-color:var(--ink)}
+claude-header b{font:600 18px var(--head);margin-right:auto}
+#save{font-size:13px;color:var(--soft)}
+main{flex:1;overflow-y:auto;overflow-x:hidden}
+main section{padding-bottom:30px}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line)}
+nav button{border-radius:0;background:none;display:grid;justify-items:center;gap:2px;font-size:14px;padding:8px 0 9px;color:var(--soft)}
+nav button[aria-current=page]{color:var(--plum);box-shadow:inset 0 4px 0 #dca8f2}
+</style>
+<div id="app">
+<claude-header><b>Daily Drop</b><span id="save" role="status"></span></claude-header>
+<main id="main">
+<style>
+#scene{position:relative;background:linear-gradient(var(--sky),#fde3ef 60%,#fff2cf);height:clamp(190px,50vw,320px);overflow:hidden}
+#scene svg{position:absolute;left:0;bottom:0;width:100%}
+#scene .far{height:46%}#scene .near{height:21%;bottom:-2px}
+#scene .bow{left:50%;transform:translateX(-50%);width:min(100%,430px);height:100%}
+.bow path{fill:none;stroke-width:15}
+.bow .on{stroke-dasharray:1;stroke-dashoffset:0;animation:sweep .8s ease-out}
+@keyframes sweep{from{stroke-dashoffset:1}}
+.bow text{font-family:var(--head);text-anchor:middle;fill:var(--ink);font-weight:600}
+#me{position:absolute;left:max(6px,calc(50% - 350px));bottom:4px;background:none;padding:0;min-height:0;width:84px;height:72px}
+#me svg{position:static;width:84px;height:72px}
+.lv{background:#fff;border-radius:16px;padding:10px 14px;display:grid;gap:7px;width:100%;text-align:left;font:15px var(--body)}
+.lv b{font-family:var(--head);font-weight:600;font-size:17px}
+.pb{height:12px;border-radius:6px;background:#ece6f7;overflow:hidden}.pb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff9b9b,#ffbd7a,#ffe27a,#9fe0a8,#8ed3f2,#a7b3ff)}
+#panel{padding-top:16px;display:grid;gap:14px}
+.today{border-radius:28px;padding:8px 20px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+.today .art{width:170px;height:119px}.today h1{font-size:clamp(27px,7.400vw,36px)}.today .hk{font-size:18px;max-width:32em}.today .go{width:100%;max-width:420px}
+.take{font:500 21px/1.3 var(--head)}
+@media (max-height:700px) and (max-width:500px){#scene{height:160px}.today .art{width:120px;height:84px}.today .hk{font-size:17px}}
+.look{background:#fff;border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.look h2{font-size:19px}
+</style>
+<section id="v-today">
+  <div id="scene">
+    <svg class="far" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#d6cdf6" d="M0 60C40 30 70 48 105 26s60-20 95 6 70-6 110-14 60 18 90 10v112H0z"/><path fill="#b9c4f3" d="M0 92c50-34 90-6 130-26s70-6 110 8 80-30 160-14v80H0z"/><path fill="#aeddd3" d="M0 116c60-26 110-10 170-18s120-14 230-2v44H0z"/></svg>
+    <svg class="bow" id="bow" viewBox="0 88 400 204" preserveAspectRatio="xMidYMax meet" role="img"></svg>
+    <svg class="near" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#c4ebd4" d="M0 26C70 0 130 22 200 16s140-14 200 6v38H0z"/><path fill="#dcf5e6" d="M0 44c80-18 150-4 220-10s120-6 180 6v20H0z"/></svg>
+    <button id="me" data-tab="friends" aria-label="Your level"></button>
+  </div>
+  <div class="wrap" id="panel"></div>
+</section>
+
+<style>
+.dates{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.dates li{display:grid;grid-template-columns:74px 1fr;gap:10px}.dates b{font-family:var(--head);color:var(--pink)}
+details.wk{background:var(--c)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.wkh{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding-top:16px;padding-bottom:16px}.wkh h2{font-size:22px}
+.wkb{padding-bottom:20px;display:grid;gap:7px}
+.wkb button{display:grid;grid-template-columns:62px 1fr 28px;gap:12px;align-items:center;text-align:left;width:100%;background:#ffffffc9;padding:7px 12px 7px 8px}
+.wkb .art{width:62px;height:44px}.wkb .ok{width:28px;height:28px;border-radius:14px;background:var(--plum);color:#fff;display:grid;place-items:center}.wkb .ok svg{width:17px;height:17px}
+.next{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.next li{background:var(--c);border-radius:14px;padding:10px 14px}.next b{font-family:var(--head);font-weight:600}
+.src{padding:0 0 0 18px;display:grid;gap:7px;margin-top:10px}
+</style>
+<section id="v-path" hidden></section>
+
+<style>
+.wd{background:#fff;border-radius:16px;padding:12px 16px;margin-top:7px}.wd b{font:600 18px var(--head)}.wd button{min-height:0;padding:2px 0;font-size:15px}
+.dks{display:grid;gap:7px;margin-top:12px}
+.dks button{display:grid;grid-template-columns:1fr auto;gap:12px;text-align:left;width:100%;align-items:center}.dks small{font:14px var(--body);color:var(--soft)}
+details.mk>summary{font:600 20px var(--head);min-height:46px;display:flex;align-items:center;justify-content:space-between}
+details.mk>summary::after{content:"+";font-size:28px}details.mk[open]>summary::after{content:"\2212"}
+.draft{background:#fff;border-radius:20px;padding:6px 16px 16px;margin-top:14px}.draft textarea{min-height:64px}
+#mk-text{min-height:120px}
+</style>
+<section id="v-words" hidden>
+  <div class="band" style="background:#c4e8fa"><div class="wrap"><h1>Words you've met</h1><p id="w-sub"></p><label for="find" class="vh">Search words</label><input id="find" type="search" placeholder="Search" style="margin-top:12px"><div id="w-list"></div></div></div>
+  <div class="band" style="background:#fff0ae"><div class="wrap"><h2>Flashcards, if you like them</h2><p>You never have to do these. Each set goes with a drop, so read that first and the cards will make sense.</p><div class="dks" id="decks"></div></div></div>
+  <div class="band" style="background:#e9e3ff"><div class="wrap"><details class="mk" id="mk"><summary>Make your own cards</summary>
+    <p>Paste a page from a textbook, a handout, or a law. Claude drafts a few easy cards from it, and you check each one.</p>
+    <p style="margin-top:8px"><b>Study material only. Never paste client notes or anything about a real family.</b></p>
+    <label for="mk-src">Where is it from?</label><input id="mk-src" maxlength="120" placeholder="Tyler, HBSE I, chapter 4">
+    <label for="mk-text">Text</label><textarea id="mk-text" maxlength="14000" placeholder="Paste a section here"></textarea>
+    <div class="row" style="margin-top:10px"><button class="go" data-a="draft" id="mk-go">Draft cards</button><button data-a="blank">Write one myself</button></div>
+    <p class="msg" id="mk-msg" role="status"></p><div id="drafts"></div></details>
+    <div id="mine"></div>
+    <div class="row" style="margin-top:14px"><button data-a="export">Export every card for Anki</button></div><p class="msg" id="ex-msg" role="status"></p>
+  </div></div>
+</section>
+
+<style>
+#who{background:linear-gradient(#c9e9ff,#e6dcff)}
+.mecard{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}.mecard .dw{width:112px;height:96px}
+.mecard h1{font-size:28px;margin:0}
+.bds{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
+.bds button{display:grid;justify-items:center;gap:5px;padding:9px 6px;font-size:14px;line-height:1.2;align-content:start}
+.bds .art{width:72px;height:50px}.bds .new{background:#ffffff80;color:var(--soft);cursor:default;opacity:1}.bds .new .art{opacity:.35;filter:grayscale(1)}
+.bds small{font:13px/1.25 var(--body)}
+.post{background:#fff;border-radius:22px;padding:14px 16px;margin-top:10px;display:grid;gap:10px}
+.by{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}.by .dw{width:44px;height:38px}.by b{font-family:var(--head);font-weight:600;display:block;line-height:1.2}.by small{font-size:14px;color:var(--soft)}
+.by button{min-height:44px;width:44px;padding:0;display:grid;place-items:center;background:none}
+.at{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;border-radius:16px;padding:9px 12px;background:var(--c,#f1edfb)}.at .art{width:78px;height:55px}.at .dw{width:78px;height:62px}.at b{font:600 18px/1.2 var(--head);display:block}.at small{font-size:15px;line-height:1.35;display:block;margin-top:2px}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.rx{display:flex;flex-wrap:wrap;gap:5px}.rx button{min-height:44px;padding:6px 7px;font-size:14px;background:#f4f0fb;display:flex;gap:4px;align-items:center;justify-content:center;flex:1 0 auto}.rx [aria-pressed=true]{background:var(--plum);color:#fff}.rx svg{width:20px;height:20px}
+.card{border-radius:22px;padding:16px 18px;margin-top:12px;display:grid;gap:10px;background:var(--c,#fff)}
+.rep{background:#f4f0fb;border-radius:14px;padding:10px 12px}
+.jo{text-align:center;justify-items:center}
+</style>
+<section id="v-friends" hidden><div id="who" class="band"><div class="wrap" id="mebox"></div></div><div class="wrap" id="group"></div></section>
+</main>
+<nav id="tabs" aria-label="Sections">
+<button data-tab="today"><svg class="i"><use href="#i-today"/></svg>Today</button>
+<button data-tab="path"><svg class="i"><use href="#i-path"/></svg>Path</button>
+<button data-tab="words"><svg class="i"><use href="#i-words"/></svg>Words</button>
+<button data-tab="friends"><svg class="i"><use href="#i-friends"/></svg>Friends</button>
+</nav>
+</div>
+
+<style>
+#stage{height:100%;display:flex;flex-direction:column;background:var(--c,#fff)}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.top button{width:46px;padding:0;display:grid;place-items:center;background:#ffffffa8}
+.bar{flex:1;display:flex;gap:3px}.bar i{flex:1;height:10px;border-radius:5px;background:#ffffffb8}.bar i.on{background:var(--plum)}
+.mid{flex:1;overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column}
+.pg{background:#fff;border-radius:28px;width:100%;max-width:640px;margin:auto;padding:22px 22px 26px;display:grid;gap:14px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(12px)}}
+.pg.pic{background:#fffaf0}
+.pg>.art{width:min(240px,64vw);height:auto;aspect-ratio:120/84;margin:0 auto;border-radius:22px;background:var(--c)}
+.pg h1{font-size:clamp(28px,7.600vw,36px);text-align:center}.pg h2{font-size:27px}
+.pg .big{font-size:clamp(19px,5.600vw,23px);line-height:1.5}
+.pg .q{font:500 21px/1.32 var(--head)}
+.tm{display:inline;min-height:0;padding:0 5px;border-radius:7px;background:var(--c);font:700 1em var(--body);border-bottom:3px solid #33254f33;overflow-wrap:anywhere;text-align:left}
+.df{background:var(--c);border-radius:14px;padding:10px 14px;font-size:17px}
+.note{background:#fff2cf;border-radius:14px;padding:9px 14px;font-size:16px;text-align:center}
+.opts{display:grid;gap:9px}
+.opts button{text-align:left;font:18px/1.35 var(--body);background:#f4f0fb;padding:14px 16px;border:2px solid transparent;opacity:1}
+.opts .yes{background:#d3f4db;border-color:#2c7a4b}.opts .no{background:#fff0d8;border-color:#b0691b}.opts b{display:block;font-size:14px}
+.why{border-top:3px dotted #33254f33;padding-top:12px;font-size:18px;white-space:pre-line}
+.ref{font-size:14px;color:var(--soft)}
+.act{flex:none;padding:10px 14px 16px;max-width:668px;margin:0 auto;width:100%;display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+.act p{text-align:center;color:var(--soft)}
+.end{text-align:center;justify-items:center}.end .bow{width:min(300px,76vw)}.end .dw{width:132px;height:110px}
+.pop{background:linear-gradient(#fff2cf,#fde3ef);border-radius:22px;padding:12px 18px 16px;display:grid;justify-items:center;gap:4px;width:100%}
+.pop .art{width:110px;height:77px}
+.chip{background:#f4f0fb;border-radius:12px;padding:5px 12px;font-size:16px}
+.flag{background:none;min-height:40px;padding:4px 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:var(--soft);justify-self:start}.flag[aria-pressed=true]{color:var(--pink)}.flag svg{width:18px;height:18px}
+dialog{border:0;border-radius:26px;padding:20px;width:min(94vw,460px);max-height:88vh;overflow:auto;color:var(--ink);background:#fff}dialog::backdrop{background:#33254f88}
+dialog h2{font-size:23px;margin-bottom:10px}dialog button:not(.go):not(.text),.draft button:not(.go){background:#e9e3ff}dialog canvas{width:100%;border-radius:18px;display:block}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:11px 18px;max-width:88vw;text-align:center}
+</style>
+<div id="stage" hidden>
+  <div class="top"><button data-a="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="bar" id="bar"></div><button data-a="prev" id="prev" aria-label="Go back a page"><svg class="i"><use href="#i-back"/></svg></button></div>
+  <div class="mid" id="mid" aria-live="polite"></div>
+  <div class="act" id="act"></div>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="fsrs.js"></script>
+<script src="drops.js"></script>
+<script src="cards.js"></script>
+<script src="art.js"></script>
+<script src="club.js"></script>
+<script src="store.js"></script>
+<script src="config.js"></script>
+<script src="social.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

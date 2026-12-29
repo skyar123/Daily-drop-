@@ -1,0 +1,1 @@
+{"name":"daily-drop","version":"1.0.0","private":true,"description":"One small social work idea a day, for people starting from zero.","scripts":{"start":"python3 -m http.server 8080","test":"node test/check.js"}}

@@ -1,0 +1,16 @@
+# Only the app's own files go online. This is a list on purpose, so notes, textbooks and tools never do.
+[build]
+  command = "rm -rf dist && mkdir dist && cp index.html app.js art.js cards.js club.js config.js drops.js fsrs.js social.js store.js manifest.webmanifest dist/ && cp -r icons dist/"
+  publish = "dist"
+
+# Netlify's secret scanner may stop the build over Firebase's web key, which is public and has to be in the page.
+# If it does, take the # off the next two lines and paste your key from config.js. Never put a real secret here.
+# [build.environment]
+#   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "your apiKey from config.js"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
