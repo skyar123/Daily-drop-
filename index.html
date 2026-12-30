@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Daily Drop</title>
 <meta name="claude:search" content="A daily social work lesson for complete beginners. Each drop teaches one small idea in plain words with a drawing, a real-life moment and one easy question. It has a word list, gentle look backs, levels with a raindrop character, achievements to share, a Friends page and optional flashcards. Pastel rainbow over mountains, one stripe per drop. Similar to Duolingo or a word of the day app.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
 <style>
@@ -51,12 +52,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <style>
 #app{height:100%;display:flex;flex-direction:column}
-claude-header{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;background:var(--sky);flex:none;--claude-color:var(--ink)}
+claude-header{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--sky);flex:none;--claude-color:var(--ink)}
 claude-header b{font:600 18px var(--head);margin-right:auto}
 #save{font-size:13px;color:var(--soft)}
-main{flex:1;overflow-y:auto;overflow-x:hidden}
+main{flex:1;overflow-y:auto;overflow-x:hidden;scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px))}
 main section{padding-bottom:30px}
-nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line)}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 nav button{border-radius:0;background:none;display:grid;justify-items:center;gap:2px;font-size:14px;padding:8px 0 9px;color:var(--soft);min-width:0}
 nav button[aria-current=page]{color:var(--plum);box-shadow:inset 0 4px 0 #dca8f2}
 </style>
@@ -141,11 +142,16 @@ details.mk>summary::after{content:"+";font-size:28px}details.mk[open]>summary::a
   <div class="band" style="background:#c4e8fa"><div class="wrap"><h1>Words you've met</h1><p id="w-sub"></p><label for="find" class="vh">Search words</label><input id="find" type="search" placeholder="Search" style="margin-top:12px"><div id="w-list"></div></div></div>
   <div class="band" style="background:#fff0ae"><div class="wrap"><h2>Flashcards, if you like them</h2><p>You never have to do these. Each set goes with a drop, so read that first and the cards will make sense.</p><div class="dks" id="decks"></div></div></div>
   <div class="band" style="background:#e9e3ff"><div class="wrap"><details class="mk" id="mk"><summary>Make your own cards</summary>
-    <p>Paste a page from a textbook, a handout, or a law. Claude drafts a few easy cards from it, and you check each one.</p>
+    <p id="mk-web">Write your own study cards from a textbook, handout, or class notes, then practice them here or export them to Anki.</p>
+    <div id="mk-ai" hidden>
+      <p>Paste a page from a textbook, a handout, or a law. Claude drafts a few easy cards from it, and you check each one.</p>
+    </div>
     <p style="margin-top:8px"><b>Study material only. Never paste client notes or anything about a real family.</b></p>
     <label for="mk-src">Where is it from?</label><input id="mk-src" maxlength="120" placeholder="Tyler, HBSE I, chapter 4">
-    <label for="mk-text">Text</label><textarea id="mk-text" maxlength="14000" placeholder="Paste a section here"></textarea>
-    <div class="row" style="margin-top:10px"><button class="go" data-a="draft" id="mk-go">Draft cards</button><button data-a="blank">Write one myself</button></div>
+    <div id="mk-ai-box" hidden>
+      <label for="mk-text">Text</label><textarea id="mk-text" maxlength="14000" placeholder="Paste a section here"></textarea>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="go" data-a="draft" id="mk-go" hidden>Draft cards</button><button class="go" data-a="blank" id="mk-blank">Write a card</button></div>
     <p class="msg" id="mk-msg" role="status"></p><div id="drafts"></div></details>
     <div id="mine"></div>
     <div class="row" style="margin-top:14px"><button data-a="export">Export every card for Anki</button></div><p class="msg" id="ex-msg" role="status"></p>
@@ -183,7 +189,7 @@ details.mk>summary::after{content:"+";font-size:28px}details.mk[open]>summary::a
 
 <style>
 #stage{height:100%;display:flex;flex-direction:column;background:var(--c,#fff)}
-.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
 .top button{width:46px;padding:0;display:grid;place-items:center;background:#ffffffa8}
 .bar{flex:1;display:flex;gap:3px}.bar i{flex:1;height:10px;border-radius:5px;background:#ffffffb8}.bar i.on{background:var(--plum)}
 .mid{flex:1;overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column}
@@ -203,23 +209,23 @@ details.mk>summary::after{content:"+";font-size:28px}details.mk[open]>summary::a
 .more{background:#e9e3ff}
 .why{border-top:3px dotted #33254f33;padding-top:12px;font-size:18px;white-space:pre-line}
 .ref{font-size:14px;color:var(--soft)}
-.act{flex:none;padding:10px 14px 16px;max-width:668px;margin:0 auto;width:100%;display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+.act{flex:none;padding:10px max(14px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));max-width:668px;margin:0 auto;width:100%;display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
 .act p{text-align:center;color:var(--soft)}
 .end{text-align:center;justify-items:center}.end .bow{width:min(300px,76vw)}.end .dw{width:132px;height:110px}
 .pop{background:linear-gradient(#fff2cf,#fde3ef);border-radius:22px;padding:12px 18px 16px;display:grid;justify-items:center;gap:4px;width:100%}
 .pop .art{width:110px;height:77px}
 .chip{background:#f4f0fb;border-radius:12px;padding:5px 12px;font-size:16px}
 .flag{background:none;min-height:40px;padding:4px 8px;font-size:14px;display:flex;gap:6px;align-items:center;color:var(--soft);justify-self:start}.flag[aria-pressed=true]{color:var(--pink)}.flag svg{width:18px;height:18px}
-dialog{border:0;border-radius:26px;padding:20px;width:min(94vw,460px);max-height:88vh;overflow:auto;color:var(--ink);background:#fff}dialog::backdrop{background:#33254f88}
+dialog{border:0;border-radius:26px;padding:20px;width:min(94vw,460px);max-height:88vh;overflow:auto;color:var(--ink);background:#fff}dialog:modal{overscroll-behavior:contain}dialog::backdrop{background:#33254f88;overflow:hidden;overscroll-behavior:contain}
 dialog h2{font-size:23px;margin-bottom:10px}dialog button:not(.go):not(.text),.draft button:not(.go){background:#e9e3ff}dialog canvas{width:100%;border-radius:18px;display:block}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:11px 18px;max-width:88vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:11px 18px;max-width:88vw;text-align:center}
 </style>
 <div id="stage" hidden>
   <div class="top"><button data-a="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="bar" id="bar"></div><button data-a="prev" id="prev" aria-label="Go back a page"><svg class="i"><use href="#i-back"/></svg></button></div>
   <div class="mid" id="mid" aria-live="polite"></div>
   <div class="act" id="act"></div>
 </div>
-<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<dialog id="dlg" aria-labelledby="dlg-h" closedby="any"></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="fsrs.js"></script>
@@ -230,6 +236,7 @@ dialog h2{font-size:23px;margin-bottom:10px}dialog button:not(.go):not(.text),.d
 <script src="news.js"></script>
 <script src="store.js"></script>
 <script src="config.js"></script>
+<script src="sync.js"></script>
 <script src="social.js"></script>
 <script src="app.js"></script>
 </body>

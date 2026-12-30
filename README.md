@@ -59,6 +59,8 @@ Friends needs a free Firebase project. Until you do this, everything else still 
 
 **What Friends can see:** the name you pick, your level, what you post, and a reading count if you tap **Add mine**. Your saved progress never leaves your device through Friends.
 
+**Private cross-device sync (optional):** open **Friends** and tap **Use another phone or computer**, then turn on **Automatic private sync**. It stores a compressed copy of your progress under `private/{uid}/sync/main`, locked by `firestore.rules` to your Google account alone (never visible to Friends or moderators). You can turn it off or delete the cloud copy anytime.
+
 ## Keep it fresh
 
 All 18 weeks are written. `content/PLAN.md` lists the facts that go stale, like benefit rules and state laws, and how to add a study to News. `.agents/workflows/write-week.md` has the steps for writing another week. `AGENTS.md` has the rules for anyone, or any AI, working on this app.

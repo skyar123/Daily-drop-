@@ -10,9 +10,9 @@ const KEY='seven-a-day-1',S={st:{},own:{},flags:{},log:{},read:{},wk:{},bad:{},p
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)for(const k in S)if(o[k])S[k]=k==='prefs'?{...S.prefs,...o[k]}:o[k]}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),deep=(a,b)=>{const o={...a};for(const k in b)o[k]=obj(b[k])&&obj(o[k])?deep(o[k],b[k]):b[k];return o};
-const dirty=new Map(),known=new Set();let col=null,synced=false,busy=false,retry=0,noDb=false,isReady=false,say=()=>{},changed=()=>{};
+const dirty=new Map(),known=new Set();let col=null,synced=false,busy=false,retry=0,noDb=false,isReady=false,say=()=>{},changed=()=>{},written=()=>{};
 const docOf=id=>/^d\d+-/.test(id)?'look':/^p\d-\d\d-/.test(id)?id.slice(0,5):'own-'+id;
-function touch(doc,part){dirty.set(doc,deep(dirty.get(doc)||{},part));local();pump()}
+function touch(doc,part){dirty.set(doc,deep(dirty.get(doc)||{},part));local();written();pump()}
 async function pump(){
   if(!col||!synced||busy){if(noDb)say('Saved on this device');return}
   busy=true;
@@ -61,17 +61,17 @@ function clean(o){
     log:each(o.log,/^\d{4}-\d\d-\d\d$/,x=>{const r={};for(const k of Object.keys(x))if(/^[a-z]$/.test(k)&&n(x[k],0,1e4))r[k]=x[k];return r}),
     read:each(o.read,/^d\d{2,3}$/,at),wk:each(o.wk,/^u\d{1,2}$/,at),bad:each(o.bad,/^[a-z]{2,12}$/,at),prefs:obj(o.prefs)&&n(o.prefs.cap,1,200)?{cap:o.prefs.cap,u:u(o.prefs.u)}:null}}
 // Adds a code to what's here. Nothing is erased: reading adds up, and the newer answer wins. Throws if the code is no good, and changes nothing.
-async function merge(code){
+async function merge(code,opts={}){
   const m=String(code).replace(/\s+/g,'').match(/^DROP([01])\.([\w-]{4,2000000})$/);if(!m)throw Error('not a code');
   let b=toBytes(m[2]);if(m[1]==='1')b=await through(b,new DecompressionStream('deflate'));
   const o=JSON.parse(new TextDecoder().decode(b));if(!obj(o))throw Error('not a code');
   const x=clean(o);if(!['st','own','flags','log','read','wk','bad'].some(k=>Object.keys(x[k]).length))throw Error('nothing in it');
   const had=Object.keys(S.read).length;
   takeIn({s:x.st});for(const c in x.own)takeIn({k:'own',card:x.own[c]});takeIn({k:'flags',f:x.flags});takeIn({k:'drops',read:x.read,wk:x.wk,bad:x.bad});takeIn({k:'log',d:x.log});if(x.prefs)takeIn({k:'prefs',...x.prefs});
-  local();if(col&&synced){catchUp({});pump()}
+  local();if(!opts.silent)written();if(col&&synced){catchUp({});pump()}
   return{drops:Object.keys(S.read).length-had}}
 const pad=n=>String(n).padStart(2,'0'),dayOf=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-return{S,connect,dayOf,pack,merge,get ready(){return isReady},
+return{S,connect,dayOf,pack,merge,onWrite:fn=>{written=fn||(()=>{})},get ready(){return isReady},
   put(id,s){S.st[id]={...s,u:Date.now()};const d=docOf(id);touch(d,{k:d.startsWith('own-')?'own':'set',s:{[id]:S.st[id]}})},
   mark(m,id){if(S[m][id])return false;S[m][id]={at:Date.now()};touch('drops',{k:'drops',[m]:{[id]:S[m][id]}});return true},
   count(f,n=1){const d=dayOf(),o=S.log[d]||={};o[f]=(o[f]||0)+n;touch('log-'+d.slice(0,7),{k:'log',d:{[d]:{...o}}})},

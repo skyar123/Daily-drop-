@@ -6,7 +6,7 @@
 const SOCIAL=(()=>{
 let U,B=null,state='new',name='',mod=false,oops='',posts=[],people={},max=15,busy=false,day=-1,sent=-1;
 const $=i=>document.getElementById(i),box=()=>$('group');
-const WHY={late:'That took too long.','permission-denied':'Firebase said no. The rules may not be published yet.','not-found':'The Firebase database isn\'t set up yet.','auth/network-request-failed':'Can\'t reach Google right now.','auth/unauthorized-domain':'Firebase doesn\'t know this address yet. Add it under Authentication, Settings, Authorized domains.','auth/operation-not-allowed':'Google sign-in isn\'t switched on in Firebase yet.','auth/popup-blocked':'The Google window was blocked. Tap the button again.','auth/popup-closed-by-user':'The Google window closed before you finished.','auth/cancelled-popup-request':''};
+const WHY={late:'That took too long.','permission-denied':'Firebase said no. The rules may not be published yet.','not-found':'The Firebase database isn\'t set up yet.','auth/network-request-failed':'Can\'t reach Google right now.','auth/unauthorized-domain':'Firebase doesn\'t know this address yet. Add it under Authentication, Settings, Authorized domains.','auth/operation-not-allowed':'Google sign-in isn\'t switched on in Firebase yet.','auth/popup-blocked':'The Google window was blocked. Switching to full-page sign-in.','auth/operation-not-supported-in-this-environment':'Switching to full-page Google sign-in.','auth/popup-closed-by-user':'The Google window closed before you finished.','auth/cancelled-popup-request':''};
 const why=e=>!navigator.onLine?'You\'re offline. Friends needs the internet.':WHY[e?.code]??'Something went wrong. Try again in a minute.';
 const soon=p=>Promise.race([p,new Promise((_,no)=>setTimeout(no,15e3,{code:'late'}))]);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
@@ -18,13 +18,16 @@ async function inClaude(){const[db,user]=await Promise.all([claude.use('db'),cla
     list:async(c,o={})=>{let q=db.collection(c);if(o.eq)q=q.where(o.eq[0],'==',o.eq[1]);if(o.desc)q=q.orderBy('at','desc');const l=(await q.limit(o.max||300).get()).docs.map(d=>({...d.data(),id:d.id}));return o.in?l.filter(x=>o.in[1].includes(x[o.in[0]])):l},
     add:(c,x)=>db.collection(c).add({...x,at:Date.now()}),set:(p,x)=>db.doc(p).set({...x,at:Date.now()}),del:p=>db.doc(p).delete()}}
 async function onFirebase(){const V='https://www.gstatic.com/firebasejs/13.5.1/firebase-',[a,u,f]=await Promise.all(['app','auth','firestore-lite'].map(x=>import(V+x+'.js')));
-  const app=a.initializeApp(window.FIREBASE),auth=u.getAuth(app),db=f.getFirestore(app),plain=d=>{const x=d.data();return{...x,id:d.id,at:x.at?.toMillis?.()||0}},now=()=>({at:f.serverTimestamp()});
+  const cfg=window.FIREBASE.sameOriginAuth?{...window.FIREBASE,authDomain:location.host}:window.FIREBASE;
+  const app=a.getApps().length?a.getApp():a.initializeApp(cfg),auth=u.getAuth(app),db=f.getFirestore(app),plain=d=>{const x=d.data();return{...x,id:d.id,at:x.at?.toMillis?.()||0}},now=()=>({at:f.serverTimestamp()});
+  u.getRedirectResult(auth).catch(e=>{if(e?.code)oops=why(e)});
   await auth.authStateReady();
   return{kind:'firebase',get uid(){return auth.currentUser?.uid||''},
-    in:()=>{const g=new u.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return u.signInWithPopup(auth,g)},out:()=>u.signOut(auth),
+    in:()=>{const g=new u.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return u.signInWithPopup(auth,g).catch(e=>{if(e?.code==='auth/popup-blocked'||e?.code==='auth/operation-not-supported-in-this-environment')return u.signInWithRedirect(auth,g);throw e})},out:()=>u.signOut(auth),
     get:async p=>{const s=await f.getDoc(f.doc(db,p));return s.exists()?plain(s):null},
     list:async(c,o={})=>{const w=[];if(o.eq)w.push(f.where(o.eq[0],'==',o.eq[1]));if(o.in)w.push(f.where(o.in[0],'in',o.in[1]));if(o.desc)w.push(f.orderBy('at','desc'));w.push(f.limit(o.max||300));return(await f.getDocs(f.query(f.collection(db,c),...w))).docs.map(plain)},
-    add:(c,x)=>f.addDoc(f.collection(db,c),{...x,...now()}),set:(p,x)=>f.setDoc(f.doc(db,p),{...x,...now()}),del:p=>f.deleteDoc(f.doc(db,p))}}
+    add:(c,x)=>f.addDoc(f.collection(db,c),{...x,...now()}),set:(p,x)=>f.setDoc(f.doc(db,p),{...x,...now()}),del:p=>f.deleteDoc(f.doc(db,p)),
+    delMany:async ps=>{for(let i=0;i<ps.length;i+=400){const b=f.writeBatch(db);ps.slice(i,i+400).forEach(p=>b.delete(f.doc(db,p)));await b.commit()}}}}
 
 /* ---- getting in ---- */
 const says=(h,p,b='')=>box().innerHTML=`<div class="card jo"><h2>${h}</h2><p>${p}</p>${b}<p class="msg" id="so-m" role="status">${U.esc(oops)}</p></div>`;
@@ -40,7 +43,7 @@ async function enter(){oops='';if(!B.uid){state='door';return door()}
     const p=await soon(B.get('people/'+B.uid));if(!p){state='name';return naming()}name=p.name;mod=B.kind==='firebase'&&!!await soon(B.get('mods/'+B.uid).catch(()=>null));
     sent=p.lv;level();state='in';home()}
   catch(e){state='oops';oops=why(e);says('That didn\'t open','',`<button data-soc="again">Try again</button>`)}}
-const door=()=>says('Learn it with your people','See what friends picked up today, cheer them on, and answer the same question.',`<button class="go" data-soc="in">Sign in with Google</button><p class="sub">Your email isn't shown to anyone. You pick the name people see.</p>`);
+const door=()=>says('Learn it with your people','See what friends picked up today, cheer them on, and answer the same question.',`<button class="go" data-soc="in">Sign in with Google</button><p class="sub">Your email isn't shown to anyone. You pick the name people see. Posts stay until you delete them, and you can remove your profile anytime.</p>`);
 const code=()=>says('What\'s the invite code?','The person who sent you here has it. You only need it once.',`<label for="so-c" class="vh">Invite code</label><input id="so-c" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="row"><button class="go" data-soc="code">Come in</button><button data-soc="out">Sign out</button></div>`);
 const naming=()=>says(name?'Change your name':'Pick a name','It\'s what your friends will see, along with your level. It doesn\'t have to be your real name.',`<label for="so-n" class="vh">Name</label><input id="so-n" maxlength="40" autocomplete="nickname" value="${U.esc(name)}"><div class="row"><button class="go" data-soc="name">Use this name</button>${name?'<button data-soc="home">Cancel</button>':''}</div>`);
 
@@ -50,7 +53,7 @@ function home(){const q=day=CLUB.today(new Date(),U.DROPS.length),d=U.cardOf('da
   ${B.kind==='claude'?'<p class="note">This copy lives in Claude, so for now it\'s just you. Friends can join once the app has its own website.</p>':''}
   <div class="card" style="--c:${d.c}"><p class="sub">Everyone gets the same question today</p><h2>${U.esc(d.t)}</h2><div><button class="go" data-soc="write" data-r="day/${q}">Answer</button></div></div>
   <div id="so-g"></div><div id="so-r"></div>
-  <div class="row" style="margin-top:16px;justify-content:space-between"><h2>Latest</h2><div class="row"><button data-soc="write" data-r="">Say something</button><button data-soc="feed">Check for new</button></div></div><div id="so-l"></div>${B.kind==='firebase'?'<div class="row" style="margin-top:18px"><button class="text" data-soc="out">Sign out</button></div>':''}`;
+  <div class="row" style="margin-top:16px;justify-content:space-between"><h2>Latest</h2><div class="row"><button data-soc="write" data-r="">Say something</button><button data-soc="feed">Check for new</button></div></div><div id="so-l"></div>${B.kind==='firebase'?'<div class="row" style="margin-top:18px;gap:16px"><button class="text" data-soc="out">Sign out</button><button class="text" data-soc="forget">Remove my profile</button></div>':''}`;
   feed().then(()=>{if(mod)reports()});together()}
 async function feed(){const el=$('so-l');if(!el||busy)return;busy=true;if(!posts.length)el.innerHTML='<p class="msg">Getting posts</p>';
   try{const[p,all]=await soon(Promise.all([B.list('people',{max:300}),B.list('posts',{desc:true,max})]));people=Object.fromEntries(p.map(x=>[x.id,x]));
@@ -71,14 +74,15 @@ async function reports(){const el=$('so-r');try{const l=await soon(B.list('repor
 
 /* ---- doing things ---- */
 const SAFE='<p class="sub">Everyone in your group can read it. Keep clients out of it, even without names.</p>';
-async function send({ref='',text=''}){if(state!=='in')return false;const kind=kindOf(ref);if(!text&&(!ref||kind==='answer'))return false;try{await soon(B.add('posts',{uid:B.uid,text,kind,ref}));U.did(kind==='answer'?'a':'p');if(box().isConnected&&$('so-l'))feed();return true}catch(e){oops=why(e);return false}}
-async function remove(id){const x=posts.find(p=>p.id===id);for(const r of x?.rp||[])await B.del('replies/'+r.id);for(const r of x?.re||[])await B.del('reacts/'+r.id);await B.del('posts/'+id)}
+async function send({ref='',text=''}){oops='';if(state!=='in')return false;const kind=kindOf(ref);if(!text&&(!ref||kind==='answer'))return false;try{await soon(B.add('posts',{uid:B.uid,text,kind,ref}));U.did(kind==='answer'?'a':'p');if(box().isConnected&&$('so-l'))feed();return true}catch(e){oops=why(e);return false}}
+async function remove(id){const x=posts.find(p=>p.id===id),kids=[...(x?.rp||[]).map(r=>'replies/'+r.id),...(x?.re||[]).map(r=>'reacts/'+r.id)];if(B.delMany){if(kids.length<=399)await B.delMany([...kids,'posts/'+id]);else{await B.delMany(kids);await B.del('posts/'+id)}}else{for(const p of kids)await B.del(p);await B.del('posts/'+id)}}
 const sure=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;const t=b.innerHTML;b.textContent='Sure?';b.style.width='auto';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.innerHTML=t}},4e3)};
 const tapped=new Set(),val=i=>$(i).value.trim(),say=t=>{const m=$('so-m');if(m)m.textContent=t};
 const T={
   again:()=>{state='new';open()},home,feed:()=>feed(),more:()=>{max+=15;feed()},rename:()=>naming(),
   // Straight from the tap, with nothing awaited first, or Safari blocks the window
   in:()=>{say('Finish in the Google window.');B.in().then(enter,e=>say(why(e)))},out:()=>B.out().then(()=>{name='';posts=[];state='door';door()}),
+  forget:async b=>{if(!sure(b))return;b.disabled=true;try{await soon(B.del('people/'+B.uid));await B.out();name='';posts=[];sent=-1;state='door';door();U.toast('Profile removed')}catch(e){b.disabled=false;U.toast(why(e))}},
   code:async b=>{const c=val('so-c').toLowerCase().replace(/\s+/g,' ');if(!c)return;b.disabled=true;try{await soon(B.set('members/'+B.uid,{code:c}));enter()}catch(e){b.disabled=false;say(e?.code==='permission-denied'?'That code didn\'t work. Check the spelling, or ask for it again.':why(e))}},
   name:async b=>{const v=val('so-n');if(!v)return say('Type a name first.');b.disabled=true;const fresh=!name;try{await soon(B.set('people/'+B.uid,{name:v,lv:U.lvl().i}));name=v;sent=U.lvl().i;if(fresh)await soon(B.set('posts/hi_'+B.uid,{uid:B.uid,text:'',kind:'hi',ref:''})).catch(()=>{});state='in';home()}catch(e){b.disabled=false;say(why(e))}},
   write:b=>{const r=b.dataset.r,c=U.cardOf(r);U.sheet(c?U.esc(c.t):'Say something',`<label for="so-t" class="vh">Your words</label><textarea id="so-t" rows="4" maxlength="1000" placeholder="${c?'There\'s no wrong answer':'A thought, a question, something you\'re proud of'}"></textarea>${SAFE}<div class="row" style="margin-top:12px"><button class="go" data-soc="post" data-r="${r}">Post</button><button data-a="shut">Cancel</button></div><p class="msg" id="so-w" role="status"></p>`);$('so-t').focus()},
@@ -96,4 +100,4 @@ const T={
   model:async b=>{if(!sure(b))return;b.disabled=true;try{await soon(b.dataset.c?B.del('replies/'+b.dataset.c):remove(b.dataset.p));await B.del('reports/'+b.dataset.r);await feed();reports()}catch(e){b.disabled=false;U.toast(why(e))}},
   add:async b=>{b.disabled=true;const w=CLUB.weekKey(new Date());try{await soon(B.set(`together/${w}_${B.uid}`,{week:w,n:Math.min(60,+b.dataset.n)}));together(true)}catch(e){b.disabled=false;U.toast(why(e))}}};
 document.addEventListener('input',e=>{if(e.target.id?.startsWith('re-')){const x=posts.find(p=>'re-'+p.id===e.target.id);if(x)x.draft=e.target.value}});
-return{start:u=>{U=u},open,ready:()=>state==='in',post:send,tap:b=>T[b.dataset.soc]?.(b,posts.find(p=>p.id===b.closest('[data-p]')?.dataset.p))}})();
+return{start:u=>{U=u},open,ready:()=>state==='in',why:()=>oops,post:send,tap:b=>T[b.dataset.soc]?.(b,posts.find(p=>p.id===b.closest('[data-p]')?.dataset.p))}})();

@@ -46,7 +46,7 @@ if(/addAll|FILES/.test(rd('sw.js'))&&!rd('netlify.toml').includes(' sw.js '))err
 // Everything the page loads has to be on the list of files that go online, and nothing private may be
 const html=rd('index.html'),need=[...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|png|webmanifest))"/g)].map(m=>m[1]);
 if(fs.existsSync(path.join(root,'netlify.toml'))){const t=rd('netlify.toml');for(const f of need){if(!kept.includes(f))err('sw.js',f+' is not on the offline list');if(!fs.existsSync(path.join(root,f)))err('files',f+' is missing');if(!t.includes(f))err('files',f+' is not on the list in netlify.toml')}if(/sources|\.pdf|\.txt/.test((t.match(/for f in ([^;]+);/)||[])[1]||''))err('files','netlify.toml would put study files online')}
-for(const f of['index.html','app.js','social.js','club.js','news.js','store.js','README.md','AGENTS.md','content/PLAN.md']){const t=rd(f);if(/[\u2013\u2014]/.test(t))err(f,'has a long dash');for(const a of AVOID)if(new RegExp('>[^<]*\\b'+a,'i').test(t))err(f,'uses "'+a+'"')}
+for(const f of['index.html','app.js','social.js','sync.js','club.js','news.js','store.js','README.md','AGENTS.md','content/PLAN.md']){const t=rd(f);if(/[\u2013\u2014]/.test(t))err(f,'has a long dash');for(const a of AVOID)if(new RegExp('>[^<]*\\b'+a,'i').test(t))err(f,'uses "'+a+'"')}
 console.log(`${WEEKS.length} weeks, ${DROPS.length} drops, ${qs} questions, ${Object.keys(firstUse).length} words. Right answer is longest ${longest} of ${qs} times.`);
 if(note.length)console.log('\nWorth a look:\n  '+note.join('\n  '));
 if(bad.length){console.log('\nTo fix:\n  '+bad.join('\n  '));process.exit(1)}console.log('\nAll good.');

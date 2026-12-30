@@ -39,11 +39,35 @@ await Y(getDocs(query(collection(A,'reacts'),where('post','in',['p1','k1']),limi
 const Q=(d,id,u,x={})=>setDoc(doc(d,'replies/'+id),{post:'p1',uid:u,text:'Made-up',at:now(),...x});await Y(Q(B,'c1','bob'));await Y(Q(C,'c2','cy'));for(const x of[{uid:'cy'},{post:'none'},{text:''},{text:'x'.repeat(501)},{x:1}])await N(Q(B,'c3','bob',x));await N(Q(X,'c3','bob'));await N(updateDoc(doc(B,'replies/c1'),{text:'New'}));
 await Y(getDocs(query(collection(A,'replies'),where('post','in',['p1']),limit(1000))));await N(deleteDoc(doc(C,'replies/c1')));await Y(deleteDoc(doc(B,'replies/c1')));await Y(deleteDoc(doc(A,'replies/c2')));
 // the week's total
-const T=(d,id,x={})=>setDoc(doc(d,'together/'+id),{week:'2027-01-04',n:3,at:now(),...x});await Y(T(A,'2027-01-04_ann'));await Y(T(A,'2027-01-04_ann',{n:5}));for(const x of[{n:0},{n:61},{n:'3'},{n:1.5},{week:'x'},{drops:['d01']}])await N(T(A,'2027-01-04_ann',x));await N(T(A,'2027-01-04_bob'));await N(T(X,'2027-01-04_ann'));await Y(getDocs(query(collection(B,'together'),where('week','==','2027-01-04'),limit(500))));
+const T=(d,id,x={})=>setDoc(doc(d,'together/'+id),{week:'2027-01-04',n:3,at:now(),...x});await Y(T(A,'2027-01-04_ann'));await Y(T(A,'2027-01-04_ann',{n:5}));for(const x of[{n:0},{n:61},{n:'3'},{n:1.5},{week:'x'},{week:'2027-13-01'},{week:'2027-00-01'},{week:'2027-01-00'},{week:'2027-01-32'},{drops:['d01']}])await N(T(A,'2027-01-04_ann',x));await N(T(A,'2027-13-01_ann',{week:'2027-13-01'}));await N(T(A,'2027-01-04_bob'));await N(T(X,'2027-01-04_ann'));await Y(getDocs(query(collection(B,'together'),where('week','==','2027-01-04'),limit(500))));
 // reports and helpers
 const V=(d,u,p,reply='',x={})=>setDoc(doc(d,`reports/${u}_${p}_${reply}`),{post:p,reply,at:now(),...x});await Y(V(B,'bob','k1'));await N(V(B,'bob','k1'));await N(V(B,'ann','k2'));await N(V(B,'bob','none'));await N(V(B,'bob','k2','',{why:'x'}));await N(getDocs(collection(B,'reports')));await N(deleteDoc(doc(B,'reports/bob_k1_')));
 await N(setDoc(doc(B,'mods/bob'),{at:now()}));await N(deleteDoc(doc(C,'posts/k1')));if((await Y(getDoc(doc(C,'mods/cy')))).exists())throw Error('mod');await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),'mods/cy'),{}));await N(getDoc(doc(B,'mods/cy')));
 await Y(getDocs(collection(C,'reports')));await Y(deleteDoc(doc(C,'reports/bob_k1_')));await Y(deleteDoc(doc(C,'posts/k1')));await N(deleteDoc(doc(B,'posts/p1')));await Y(deleteDoc(doc(A,'posts/p1')));
+// private study sync: strictly owner-only Google sign-in, no Friends invite needed, never readable by Friends or mods
+const E=env.authenticatedContext('eve',G).firestore(),S=(c,x={})=>({code:c,at:now(),...x});
+if((await Y(getDoc(doc(E,'private/eve/sync/main')))).exists())throw Error('sync exists');
+await Y(setDoc(doc(E,'private/eve/sync/main'),S('DROP1.abcdef1234')));
+if((await Y(getDoc(doc(E,'private/eve/sync/main')))).data().code!=='DROP1.abcdef1234')throw Error('sync read');
+await Y(setDoc(doc(E,'private/eve/sync/main'),S('DROP0.xyz9876543')));
+await Y(updateDoc(doc(E,'private/eve/sync/main'),S('DROP1.updated12345')));
+await Y(setDoc(doc(E,'private/eve/sync/main'),S('DROP1.'+'a'.repeat(199994))));
+await Y(deleteDoc(doc(E,'private/eve/sync/main')));
+// member (ann) owns her sync doc; other member (bob), mod (cy), non-member (eve), unauth (X), and anon (Z) are all refused
+await Y(setDoc(doc(A,'private/ann/sync/main'),S('DROP1.annprogress1')));
+for(const d of[B,C,E,X,Z]){await N(getDoc(doc(d,'private/ann/sync/main')));await N(setDoc(doc(d,'private/ann/sync/main'),S('DROP1.hijack1234')));await N(updateDoc(doc(d,'private/ann/sync/main'),S('DROP1.hijack1234')));await N(deleteDoc(doc(d,'private/ann/sync/main')))}
+await N(getDoc(doc(Z,'private/anon/sync/main')));await N(setDoc(doc(Z,'private/anon/sync/main'),S('DROP1.anon123456')));
+for(const d of[A,B,C,X,Z])await N(getDocs(collection(d,'private/ann/sync')));
+// invalid sync payloads fail on both create (eve) and update (ann)
+const badSync=[S('DROP1.abcdef1234',{extra:1}),{at:now()},{code:'DROP1.abcdef1234'},S(1234567890),S(['DROP1.abcd']),S(''),S('DROP1.'),S('DROP1.abc'),S('DROP1.'+'a'.repeat(199995)),S('BAD1.abcdef1234'),S('DROP2.abcdef1234'),S('drop1.abcdef1234'),S('DROP1.abcdef1234',{at:Timestamp.fromMillis(0)}),S('DROP1.abcdef1234',{at:'now'})];
+for(const b of badSync){await N(setDoc(doc(E,'private/eve/sync/main'),b));await N(setDoc(doc(A,'private/ann/sync/main'),b))}
+await N(updateDoc(doc(A,'private/ann/sync/main'),{code:'BAD1.abcdef1234',at:now()}));
+await N(updateDoc(doc(A,'private/ann/sync/main'),{code:'DROP1.abc',at:now()}));
+await N(updateDoc(doc(A,'private/ann/sync/main'),{code:'DROP1.abcdef1234',extra:1,at:now()}));
+await N(updateDoc(doc(A,'private/ann/sync/main'),{code:'DROP1.abcdef1234'}));
+// wrong doc ID, parent doc, and nested subcollection under private are refused even for the owner
+for(const p of['private/ann/sync/other','private/ann','private/ann/sync/main/extra/x']){await N(getDoc(doc(A,p)));await N(setDoc(doc(A,p),S('DROP1.abcdef1234')));await N(deleteDoc(doc(A,p)))}
+await Y(deleteDoc(doc(A,'private/ann/sync/main')));
 // everything else is refused
 for(const p of['club/other','progress/ann','people/ann/private/x','posts/k2/extra/x']){await N(getDoc(doc(A,p)));await N(setDoc(doc(A,p),{at:now()}))}
 await env.cleanup();console.log(`RULES OK: ${n} tries`);process.exit(0);

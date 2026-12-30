@@ -40,7 +40,7 @@ function drawToday(){
   $('me').innerHTML=ART.dewey(L.i);$('me').setAttribute('aria-label','Your level: '+L.name);
   let h='';
   if(full)h=`<div class="today" style="background:${w.c}">${ART.svg('d06')}<h1>One stripe left</h1><p class="hk">You read all six drops in "${esc(w.t)}." Look back at the week to finish the rainbow. There's no score.</p><button class="go" data-a="week" data-w="${w.id}"${wait}>Look back at the week</button></div>`;
-  else if(now&&next)h=`<div class="today" style="background:${D[now[0]].wk&&w.c}">${ART.svg(now[0])}<p class="sub">Today's drop is in. Take this with you:</p><p class="take">${esc(D[now[0]].take)}</p><button data-a="share" data-r="drop/${now[0]}">Tell a friend</button><button class="text" data-a="read" data-d="${next.id}">Read another one</button></div>`;
+  else if(now&&next)h=`<div class="today" style="background:${WEEKS[D[now[0]].wi].c}">${ART.svg(now[0])}<p class="sub">Today's drop is in. Take this with you:</p><p class="take">${esc(D[now[0]].take)}</p><button data-a="share" data-r="drop/${now[0]}">Tell a friend</button><button class="text" data-a="read" data-d="${next.id}">Read another one</button></div>`;
   else if(next)h=`<div class="today" style="background:${WEEKS[next.wi].c}">${ART.svg(next.id)}<h1>${esc(next.t)}</h1><p class="hk">${esc(next.hook)}</p><button class="go" data-a="read" data-d="${next.id}"${wait}>${STORE.ready?`Find out, ${mins(next)} min`:'Finding your place'}</button></div>`;
   else h=`<div class="today" style="background:#fff0ae">${ART.svg('d36')}<h1>You've read them all</h1><p class="hk">That's all ${DROPS.length} drops. Reread any of them on Path, or see what researchers just found out.</p><button class="go" data-tab="news">Open News</button></div>`;
   if(due.length)h+=`<div class="look"><div><h2>Remember ${due.length===1?'this':'these'}?</h2><p class="sub">${some(due.length,'quick question')} from drops you've read. Peeking is fine.</p></div><button data-a="look"${wait}>Try it</button></div>`;
@@ -109,7 +109,7 @@ function paint(focus){
     if(k==='ex'){m=`<h2>Picture this</h2><p class="big">${terms(d.ex,d)}</p>`;a=btn('next','Next')}
     if(k==='ck'){const x=Z.ck[i],q=d.ck[i];m=`<p class="ref">Quick one, from what you just read</p><p class="q">${esc(q.q)}</p>${optsHtml(q,x)}${whyHtml(q,x)}`;a=x.pick==null?'<p>Tap one. There\'s no score.</p>':btn('next','Next')}
     if(k==='end'&&Z.more){m=`<p class="ref">A trickier one, just for fun</p><p class="q">${esc(d.x.q)}</p>${optsHtml(d.x,Z.x)}${whyHtml(d.x,Z.x)}`;a=Z.x.pick==null?'<button data-a="less">Not now</button>':btn('less','Back to your drop')}
-    else if(k==='end'){const w=WEEKS[d.wi],s=weekN(w);m=`<div class="pg end" style="padding:0;animation:none"><svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${s} of 7 stripes">${bowFor(w,s)}</svg><p class="sub">Take this with you</p><p class="take">${esc(d.take)}</p>${cheer()}${Z.x?`<button class="more" data-a="more">${Z.x.pick==null?'Try a trickier one':'See the trickier one again'}</button>`:''}${d.w.length?`<p class="sub">New words</p><div class="row" style="justify-content:center">${d.w.map(x=>`<span class="chip">${esc(nice(x[0]))}</span>`).join('')}</div>`:''}<p class="ref">From ${srcLine(d)}.</p>${flagHtml(d.id)}</div>`;a=`<button data-a="share" data-r="drop/${d.id}">Talk about it</button>${btn('close','Done')}`}}
+    else if(k==='end'){const w=WEEKS[d.wi],s=weekN(w);m=`<div class="pg end" style="padding:0;animation:none"><svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${s} of 7 stripes">${bowFor(w,s)}</svg><p class="sub">Take this with you</p><p class="take">${esc(d.take)}</p>${cheer()}${Z.x?`<button class="more" data-a="more">${Z.x.pick==null?'Try a trickier one':'See the trickier one again'}</button>`:''}${d.w.length?`<p class="sub">New words</p><div class="row" style="justify-content:center">${d.w.map(x=>`<span class="chip">${esc(nice(x[0]))}</span>`).join('')}</div>`:''}<p class="ref">From ${srcLine(d)}.</p>${d.wi>=6?'<p class="ref">Weeks 7 to 18 are still waiting for a social worker review. Double-check local laws and crisis steps with a supervisor.</p>':''}${flagHtml(d.id)}</div>`;a=`<button data-a="share" data-r="drop/${d.id}">Talk about it</button>${btn('close','Done')}`}}
   if(Z.kind==='look'){n=Z.it.length;const x=Z.it[Z.i];
     if(x){c=WEEKS[x.d.wi].c;m=`<p class="ref">From "${esc(x.d.t)}"</p><p class="q">${esc(x.q.q)}</p>${x.peek?`<p class="df">${esc(x.d.take)}</p>`:''}${optsHtml(x.q,x)}${whyHtml(x.q,x)}`;a=x.pick==null?(x.peek?'<p>Tap one.</p>':'<button data-a="peek">Remind me first</button>'):btn('next','Next')}
     else{const w=Z.wk&&WEEKS.find(v=>v.id===Z.wk);m=`<div class="pg end" style="padding:0;animation:none">${w?`<svg class="bow" viewBox="0 88 400 204" role="img" aria-label="${weekN(w)} of 7 stripes">${bowFor(w,weekN(w))}</svg><h1>Full rainbow</h1><p class="big">That's all of "${esc(w.t)}."</p>`:`${ART.dewey(lvl().i)}<h1>Nice looking back</h1><p class="big">Anything you missed will come around again.</p>`}${cheer()}</div>`;a=btn('close','Done')}}
@@ -167,8 +167,20 @@ async function getPic(ref,b){b.disabled=true;const m=$('sh-m');try{const cv=awai
 /* ---- moving to another phone or computer ---- */
 // The code is made when the sheet opens, because Safari only lets a tap copy something that's ready
 let packed='';
+function syncBoxHtml(){
+  if(typeof SYNC==='undefined'||!SYNC.status().available)return'';
+  const st=SYNC.status();
+  const note=st.on?(st.signedIn?(st.busy?'Syncing your progress...':(st.msg||'Private sync is on.')+(st.email?` (${esc(st.email)})`:'')):'Private sync is on. Sign in with Google to finish connecting.'):'Keep your drops, words, and cards in step across your phone and computer automatically.';
+  return`<div class="card" id="sy-box" style="--c:#f4f0fb;margin:0 0 14px"><h3 style="font-size:18px">Automatic private sync</h3><p class="sub">${note}</p><div class="row">${st.on?`<button class="go" data-a="synow"${st.busy?' disabled':''}>Sync now</button><button data-a="syoff">Turn off</button>`:`<button class="go" data-a="syon"${st.busy?' disabled':''}>Turn on private sync</button>`}</div>${st.signedIn?`<button class="text" data-a="sywipe" style="justify-self:start">Delete cloud copy</button>`:''}<p class="sub">Locked to your Google account only. Friends and helpers can never see your study progress.</p></div>`;
+}
+function paintSyncBox(){
+  const box=$('sy-box');if(box)box.outerHTML=syncBoxHtml();
+  const st=typeof SYNC!=='undefined'&&SYNC.status();
+  if(st?.available&&st.on&&st.msg&&!window.claude)$('save').textContent=st.msg;
+}
 async function moveSheet(){packed='';
-  sheet('Use another phone or computer',`<p>One long code holds everything you've read and earned. Copy it here, then paste it there. Nothing gets erased on either one.</p><div class="row" style="margin-top:12px"><button class="go" data-a="packed" id="mv-c" disabled>Copy my code</button></div><p class="sub" style="margin-top:8px">It holds cards you made too, so send it only to yourself.</p><label for="mv-t">Got a code? Paste it here</label><textarea id="mv-t" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button data-a="bring">Bring it in</button></div><p class="msg" id="mv-m" role="status"></p><button class="text" data-a="shut">Close</button>`);
+  if(typeof SYNC!=='undefined'&&SYNC.status().available)SYNC.init().then(paintSyncBox).catch(()=>{});
+  sheet('Use another phone or computer',`${syncBoxHtml()}<h3 style="font-size:18px;margin-bottom:4px">Or copy a one-time code</h3><p>One long code holds everything you've read and earned. Copy it here, then paste it there. Nothing gets erased on either one.</p><div class="row" style="margin-top:12px"><button class="go" data-a="packed" id="mv-c" disabled>Copy my code</button></div><p class="sub" style="margin-top:8px">It holds cards you made too, so send it only to yourself.</p><label for="mv-t">Got a code? Paste it here</label><textarea id="mv-t" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button data-a="bring">Bring it in</button></div><p class="msg" id="mv-m" role="status"></p><button class="text" data-a="shut">Close</button>`);
   try{const c=await STORE.pack();packed=c;const b=$('mv-c');if(b)b.disabled=false}catch{const m=$('mv-m');if(m)m.textContent='The code couldn\'t be made. Try again in a minute.'}}
 async function bringIn(b){const m=$('mv-m'),t=$('mv-t').value;if(!t.trim()){m.textContent='Paste a code in the box first.';return}
   b.disabled=true;try{const r=await STORE.merge(t);awards();shut();draw();toast(r.drops?some(r.drops,'drop')+' brought over':'All caught up')}
@@ -216,7 +228,11 @@ const A={
   packed:async()=>{const m=$('mv-m');try{await navigator.clipboard.writeText(packed);m.textContent='Copied. Now open Daily Drop on the other device and paste it there.'}catch{const t=$('mv-t');t.value=packed;t.focus();t.select();m.textContent='Your code is in the box. Copy it from there.'}},
   share:b=>shareSheet(b.dataset.r),shut,pic:b=>getPic(b.dataset.r,b),
   copy:async b=>{try{await navigator.clipboard.writeText(words(b.dataset.r));$('sh-m').textContent='Copied.'}catch{$('sh-m').textContent=words(b.dataset.r)}},
-  post:async b=>{b.disabled=true;const ok=await SOCIAL.post({ref:b.dataset.r,text:$('sh-t').value.trim()});if(ok){shut();toast('Posted to Friends')}else{b.disabled=false;$('sh-m').textContent='That didn\'t post. Try again in a minute.'}},
+  post:async b=>{b.disabled=true;const ok=await SOCIAL.post({ref:b.dataset.r,text:$('sh-t').value.trim()});if(ok){shut();toast('Posted to Friends')}else{b.disabled=false;$('sh-m').textContent=SOCIAL.why()||'That didn\'t post. Try again in a minute.'}},
+  syon:async b=>{b.disabled=true;const r=await SYNC.turnOn();paintSyncBox();if(r.ok){awards();draw();toast(r.brought?some(r.brought,'drop')+' synced':'Private sync is on')}else if(r.error){toast(r.error)}},
+  synow:async b=>{b.disabled=true;const r=await SYNC.syncNow(true);paintSyncBox();if(r.ok){awards();draw();toast(r.brought?some(r.brought,'drop')+' synced':'All caught up')}else if(r.error){toast(r.error)}},
+  syoff:()=>{SYNC.turnOff();paintSyncBox();toast('Private sync turned off')},
+  sywipe:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete cloud copy';return}b.disabled=true;const r=await SYNC.wipeCloud();paintSyncBox();toast(r.ok?'Cloud copy deleted':(r.error||'Could not delete cloud copy'))},
   how:()=>sheet('How levels work',`<p>You get points for doing things, not for getting them right.</p><ul class="src"><li>Reading a drop: ${CLUB.PTS.drop}</li><li>Trying its question: ${CLUB.PTS.check}</li><li>Each look back question: ${CLUB.PTS.look}</li><li>Each flashcard: ${CLUB.PTS.card}, up to ${CLUB.PTS.cards} a day</li></ul><p style="margin-top:10px">Points never go down. Missing a day costs nothing. Dewey changes as you level up.</p><button class="text" data-a="shut">Close</button>`),
   draft:draftCards,blank:()=>{drafts.unshift({q:'',a:'',r:$('mk-src').value.trim()});drawDrafts();$('d0q').focus()},keep:b=>keep(+b.dataset.i),toss:b=>{drafts.splice(+b.dataset.i,1);drawDrafts()},
   edit:b=>{const c=S.own[b.dataset.id];$('mk').open=true;drafts=[{...c,o:c.o?[...c.o]:undefined},...drafts.filter(d=>d.id!==c.id)];drawDrafts();$('drafts').scrollIntoView();$('d0q').focus()},
@@ -235,8 +251,10 @@ function boot(d){
   if(d?.tab){tab=d.tab;drafts=d.drafts||[];$('mk-text').value=d.text||'';$('mk-src').value=d.src||'';drawDrafts();if(d.Z&&(d.Z.kind==='deck'?d.Z.it.every(x=>card(x.id)):true))Z=d.Z}
   else{const h=location.hash.slice(1);if($('v-'+h))tab=h}
   SOCIAL.start(pub);paint();
-  if(window.claude?.use){claude.use('downloads').then(x=>downloads=x).catch(()=>{});claude.use('sample').then(x=>sample=x).catch(()=>{})}
-  STORE.connect(t=>$('save').textContent=t,follow)}
+  if(typeof SYNC!=='undefined')SYNC.start({onUI:paintSyncBox,onMerged:()=>{awards();follow()}});
+  if(window.claude?.use){claude.use('downloads').then(x=>downloads=x).catch(()=>{});claude.use('sample').then(x=>{if(!x)return;sample=x;$('mk-web').hidden=true;$('mk-ai').hidden=false;$('mk-ai-box').hidden=false;$('mk-go').hidden=false;$('mk-blank').classList.remove('go');$('mk-blank').textContent='Write one myself'}).catch(()=>{})}
+  STORE.connect(t=>{if(!(typeof SYNC!=='undefined'&&SYNC.status().on&&!window.claude))$('save').textContent=t},follow)}
+if(!('closedBy'in HTMLDialogElement.prototype)){const dl=$('dlg');let out=false;const off=(e,d)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};dl.addEventListener('pointerdown',e=>{out=off(e,dl)});dl.addEventListener('pointerup',e=>{if(out&&off(e,dl))dl.close()})}
 if('serviceWorker'in navigator&&!window.claude&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,drafts,Z,text:$('mk-text').value,src:$('mk-src').value}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
