@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the device so it opens without internet. Not used inside Claude.
    It always asks the internet first, so a new version shows up right away, and uses the copy when there's no answer.
    If the page loads a new file, add it to FILES here and to the list in netlify.toml. npm test checks both. */
-const NAME='daily-drop-2',FILES=['./','index.html','fsrs.js','drops.js','cards.js','art.js','club.js','news.js','store.js','config.js','sync.js','social.js','app.js','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
+const NAME='daily-drop-3',FILES=['./','index.html','fsrs.js','drops.js','cards.js','art.js','club.js','news.js','store.js','config.js','sync.js','social.js','app.js','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
 const FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 let slowUntil=0;
 addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));

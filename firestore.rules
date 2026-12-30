@@ -5,20 +5,16 @@ rules_version = '2';
 // ===============================================================
 //
 // Anything not listed here is refused. Only the fields named below can be saved.
+// Friends is open to anyone signed in with Google (no invite code required).
+// Unauthenticated and anonymous users are denied everywhere.
 // Study progress is strictly private under private/{uid}/sync/main and never
-// readable by Friends members, moderators, or anyone other than the owner.
+// readable by Friends participants, moderators, or anyone other than the owner.
 //
 // Collection: private/{uid}/sync
 // Document ID: main (literal; parent private/{uid} and other doc IDs are denied)
 // Fields:
 //   - code: string (required, length 10..200000, starts with 'DROP0.' or 'DROP1.') - packed study progress
 //   - at: timestamp (required, == request.time) - server write time
-//
-// Collection: members
-// Document ID: {uid}
-// Fields:
-//   - code: string (required, length 4..120, matches lower/trimmed club/invite code) - invite code
-//   - at: timestamp (required, == request.time) - join time (immutable; no updates)
 //
 // Collection: people
 // Document ID: {uid}
@@ -81,13 +77,13 @@ service cloud.firestore {
     function signedIn() {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-    // Strictly owner-only Google sign-in check (does not require Friends membership).
+    // Strictly owner-only Google sign-in check.
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
-    // Signed in, and has given the invite code. Friends collections require this.
+    // Signed in with Google. Friends is invite-free, so Google sign-in is the gate.
     function isIn() {
-      return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+      return signedIn();
     }
     function isMe(uid) {
       return isIn() && request.auth.uid == uid;
@@ -117,16 +113,6 @@ service cloud.firestore {
         && d.code.size() >= 10
         && d.code.size() <= 200000
         && d.code[0:6] in ['DROP0.', 'DROP1.']
-        && d.at == request.time;
-    }
-
-    function isValidMember(d) {
-      return d.keys().hasOnly(['code', 'at'])
-        && d.keys().hasAll(['code', 'at'])
-        && d.code is string
-        && d.code.size() >= 4
-        && d.code.size() <= 120
-        && d.code == get(/databases/$(database)/documents/club/invite).data.code.lower().trim()
         && d.at == request.time;
     }
 
@@ -199,18 +185,11 @@ service cloud.firestore {
     // ===============================================================
 
     // Private cross-device study progress sync. Strictly owner-only via Google sign-in.
-    // Does not require Friends membership, and is never readable by Friends members or mods.
+    // Never readable by Friends participants, moderators, or anyone other than the owner.
     // Parent /private/{uid} and any doc other than 'main' stay unmatched and denied.
     match /private/{uid}/sync/main {
       allow get, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidPrivateSync(request.resource.data);
-    }
-
-    // The way in: give the right code once and you stay in. Nobody can read the code from the app.
-    // The owner keeps it in the Firebase console, in club, invite, code. Under 4 letters, or none at all, lets nobody new in.
-    match /members/{uid} {
-      allow get: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidMember(request.resource.data);
     }
 
     // The name you pick, and your level.
