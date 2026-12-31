@@ -42,8 +42,9 @@ function drawToday(){
   if(full)h=`<div class="today" style="background:${w.c}">${ART.svg('d06')}<h1>One stripe left</h1><p class="hk">You read all six drops in "${esc(w.t)}." Look back at the week to finish the rainbow. There's no score.</p><button class="go" data-a="week" data-w="${w.id}"${wait}>Look back at the week</button></div>`;
   else if(now&&next)h=`<div class="today" style="background:${WEEKS[D[now[0]].wi].c}">${ART.svg(now[0])}<p class="sub">Today's drop is in. Take this with you:</p><p class="take">${esc(D[now[0]].take)}</p><button data-a="share" data-r="drop/${now[0]}">Tell a friend</button><button class="text" data-a="read" data-d="${next.id}">Read another one</button></div>`;
   else if(next)h=`<div class="today" style="background:${WEEKS[next.wi].c}">${ART.svg(next.id)}<h1>${esc(next.t)}</h1><p class="hk">${esc(next.hook)}</p><button class="go" data-a="read" data-d="${next.id}"${wait}>${STORE.ready?`Find out, ${mins(next)} min`:'Finding your place'}</button></div>`;
-  else h=`<div class="today" style="background:#fff0ae">${ART.svg('d36')}<h1>You've read them all</h1><p class="hk">That's all ${DROPS.length} drops. Reread any of them on Path, or see what researchers just found out.</p><button class="go" data-tab="news">Open News</button></div>`;
+  else h=`<div class="today" style="background:#fff0ae">${ART.svg('d108')}<h1>You've read them all</h1><p class="hk">That's all ${DROPS.length} drops. Reread any of them on Path, or see what researchers just found out.</p><button class="go" data-tab="news">Open News</button></div>`;
   if(due.length)h+=`<div class="look"><div><h2>Remember ${due.length===1?'this':'these'}?</h2><p class="sub">${some(due.length,'quick question')} from drops you've read. Peeking is fine.</p></div><button data-a="look"${wait}>Try it</button></div>`;
+  h+=studyCard();
   h+=`<button class="lv" data-tab="friends"><span><b>${esc(L.name)}</b>${L.next?`, ${some(L.left,'point')} to ${esc(L.next)}`:''}</span><span class="pb"><i style="width:${Math.max(4,L.part*100)}%"></i></span></button>`;
   if(STORE.ready&&!Object.keys(S.read).length)h+='<button class="text" data-a="move">Already started on another device?</button>';
   $('panel').innerHTML=h}
@@ -59,22 +60,29 @@ function drawWords(){const q=$('find').value.trim().toLowerCase(),all=metWords()
   $('w-list').innerHTML=l.map(x=>`<div class="wd"><b>${esc(nice(x.w))}</b><p>${esc(x.m)}</p><button class="text" data-a="read" data-d="${x.d.id}">${esc(x.d.t)}</button></div>`).join('')||(all.length?'<p class="msg">No word matches that.</p>':'');
   $('decks').innerHTML=SETS.map(s=>{const d=DROPS.find(x=>x.deck?.includes(s.id)),ids=s.c.map((_,i)=>s.id+'-'+(i+1)),n=ids.filter(live).length;return`<button data-a="deck" data-s="${s.id}"><span>${esc(s.t)}<br><small>${d?(read(d.id)?'Goes with "':'Read "')+esc(d.t)+(read(d.id)?'"':'" first'):'A step harder. Best after week 3'}</small></span><small>${n?n+' of 7':'7 cards'}</small></button>`}).join('');
   const m=ownIds();$('mine').innerHTML=m.length?`<div class="row" style="justify-content:space-between;margin-top:14px"><h2>Your cards</h2><button data-a="deck" data-s="own">Practice them</button></div>`+m.map(i=>{const c=S.own[i];return`<div class="wd"><b>${esc(c.s||c.q)}</b><p>${esc(c.o?c.o[0]:c.a)}</p><button class="text" data-a="edit" data-id="${esc(i)}">Edit</button> &nbsp; <button class="text" data-a="del" data-id="${esc(i)}">Delete</button></div>`}).join(''):''}
-// News: studies written up by hand, then the newest ones straight from PubMed. Opening one isn't tracked, saved or worth points.
-let topic='',newsTry=0;
+// News: studies written up by hand, and the newest ones straight from PubMed. Each visit deals a different study and a new order.
+// Opening one isn't tracked or worth points. study is the one on Today, lead is the one on top of News.
+let topic='',newsTry=0,study=null,lead=null,order=null,feed=null,turn=0;
 const pmLink=n=>`https://pubmed.ncbi.nlm.nih.gov/${n}/`;
-const kindTag=k=>`<span class="kd">${esc(NEWS.KINDS[k][0])}</span>`;
-function drawNews(){
-  $('n-tp').innerHTML=[['','All'],...Object.entries(NEWS.TOPICS)].map(([k,n])=>`<button data-a="topic" data-k="${k}" aria-pressed="${k===topic}">${esc(n)}</button>`).join('');
-  $('n-l').innerHTML=NEWS.PICKS.filter(p=>!topic||p.on===topic).map(p=>`<details class="nw"><summary><span><b>${esc(p.t)}</b><small>${kindTag(p.k)} ${esc(p.j)}, ${p.y}</small></span></summary><div>
-    <h3>What they asked</h3><p>${esc(p.ask)}</p><h3>What they found</h3><p>${esc(p.found)}</p><h3>Be careful</h3><p>${esc(p.care)}</p><p class="cq"><b>A class might ask:</b> ${esc(p.q)}</p>
+const kindTag=k=>k?`<span class="kd">${esc(NEWS.KINDS[k][0])}</span> `:'';
+const newsHead=p=>`<b>${esc(p.t)}</b><small>${kindTag(p.k)}${esc(p.j)}, ${p.y}</small>`;
+const newsBody=p=>`<h3>What they asked</h3><p>${esc(p.ask)}</p><h3>What they found</h3><p>${esc(p.found)}</p><h3>Be careful</h3><p>${esc(p.care)}</p><p class="cq"><b>A class might ask:</b> ${esc(p.q)}</p>
     <p class="ref">${esc(p.who)} and others. ${esc(p.title)}. ${esc(p.j)}, ${p.y}. <a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Read the study</a> or <a href="${pmLink(p.pm)}" target="_blank" rel="noopener">see its summary on PubMed</a>. Some studies cost money, and a school or public library can often get them free.</p>
-    ${D[p.see]?`<button data-a="read" data-d="${p.see}">Goes with: ${esc(D[p.see].t)}</button>`:''}</div></details>`).join('');
-  drawLatest()}
+    ${D[p.see]?`<button data-a="read" data-d="${p.see}">Goes with: ${esc(D[p.see].t)}</button>`:''}`;
+const studyCard=()=>{study||=NEWS.deal();return`<button class="st" data-a="study"><small>A real study, picked at random</small><b>${esc(study.t)}</b><span>${esc(study.ask)}</span><u>See what they found</u></button>`};
+function drawLead(){lead||=NEWS.deal();$('n-lead').innerHTML=`<article class="nw ld"><h2>${newsHead(lead)}</h2><div>${newsBody(lead)}</div></article>`}
+function drawNews(){drawLead();drawLatest();drawPicks()}
+function drawPicks(){order||=NEWS.mix(NEWS.PICKS);
+  $('n-tp').innerHTML=[['','All'],...Object.entries(NEWS.TOPICS)].map(([k,n])=>`<button data-a="topic" data-k="${k}" aria-pressed="${k===topic}">${esc(n)}</button>`).join('');
+  $('n-l').innerHTML=order.filter(p=>topic?p.on===topic:p!==lead).map(p=>`<details class="nw"><summary><span>${newsHead(p)}</span></summary><div>${newsBody(p)}</div></details>`).join('')}
+// When PubMed added it, in everyday words
+function added(on,today){const at=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};if(!/^\d{4}-\d\d-\d\d$/.test(on))return'';const n=Math.round((at(today)-at(on))/864e5);return n<=0?'Added today':n===1?'Added yesterday':'Added '+at(on).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+function drawLive(){const today=STORE.dayOf(),li=x=>`<li><a href="${pmLink(x.pm)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${kindTag(x.k)}${esc(x.j)}${x.on?'. '+added(x.on,today):''}</small></li>`,top=feed.l.slice(0,4),rest=feed.rest,n=Math.min(4,rest.length),show=Array.from({length:n},(_,i)=>rest[(turn*4+i)%rest.length]),wk=feed.l.filter(x=>x.on>STORE.dayOf(new Date(Date.now()-7*864e5))).length;
+  $('n-new').innerHTML=(feed.old?`<p class="msg">PubMed didn't answer, so this is the list from ${esc(feed.day)}.</p>`:wk?`<p class="msg"><b>${some(wk,'new article')} in the last week.</b></p>`:'')+`<ul class="nl">${top.map(li).join('')}</ul>`+(n?`<h3 class="nh">A few more from lately</h3><ul class="nl" id="n-more">${show.map(li).join('')}</ul>${rest.length>4?'<button data-a="others" style="margin-top:12px">Show me different ones</button>':''}`:'')}
 async function drawLatest(){const el=$('n-new'),me=++newsTry;
   if(window.claude){el.innerHTML='<p class="msg">This list needs the internet, and the copy inside Claude can\'t reach PubMed. It works on the website.</p>';return}
   if(!el.children.length)el.innerHTML='<p class="msg">Asking PubMed for the newest ones.</p>';
-  try{const r=await NEWS.latest(STORE.dayOf());if(me!==newsTry)return;
-    el.innerHTML=(r.old?`<p class="msg">PubMed didn't answer, so this is the list from ${esc(r.day)}.</p>`:'')+`<ul class="nl">${r.l.map(x=>`<li><a href="${pmLink(x.pm)}" target="_blank" rel="noopener">${esc(x.t)}</a><small>${kindTag(x.k)} ${esc(x.j)}${x.d?', '+esc(x.d):''}</small></li>`).join('')}</ul>`}
+  try{const r=await NEWS.latest(STORE.dayOf());if(me!==newsTry)return;if(!feed||feed.at!==r.at||feed.old!==r.old){feed={...r,rest:NEWS.mix(r.l.slice(4))};turn=0}drawLive()}
   catch{if(me===newsTry)el.innerHTML='<p class="msg">The list didn\'t load. You may be offline, or PubMed may be busy.</p><button data-a="again">Try again</button>'}}
 const nice=w=>({irb:'IRB',aces:'ACEs',lcsw:'LCSW',lcswa:'LCSWA',ptsd:'PTSD',cbt:'CBT',snap:'SNAP',tanf:'TANF',ada:'ADA'}[w]||w[0].toUpperCase()+w.slice(1));
 function drawMe(){const L=lvl(),got=CLUB.BADGES.filter(b=>S.bad[b[0]]),not=CLUB.BADGES.filter(b=>!S.bad[b[0]]).slice(0,3);
@@ -88,7 +96,7 @@ function draw(){
   if(tab==='today')drawToday();if(tab==='path')drawPath();if(tab==='news')drawNews();if(tab==='words')drawWords();if(tab==='friends'){drawMe();SOCIAL.open()}}
 // Saving can redraw a page while someone is using it, so only the ones without fields or open panels follow along
 const follow=()=>{if(!Z){if(tab==='today')drawToday();else if(tab==='friends')drawMe()}};
-function go(t){tab=t;if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);draw();$('main').scrollTop=0}
+function go(t,p){tab=t;if(t==='today')study=null;if(t==='news'){lead=p||null;order=feed=null}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);draw();$('main').scrollTop=0}
 
 /* ---- the stage: reading a drop, a look back, or flashcards ---- */
 const quizItem=(id,q)=>({id,q,ord:shuffle([0,1,2])});
@@ -223,7 +231,8 @@ const A={
   card:b=>{const x=Z.it[Z.i];STORE.count(live(x.id)?'r':'n');rate(x.id,b.dataset.g==='1');if(b.dataset.g==='0'&&!x.again)Z.it.push({id:x.id,ord:[0,1,2],again:true});next()},
   term:b=>{const on=b.getAttribute('aria-expanded')==='true',p=b.closest('p'),o=p.parentNode.querySelector('.df');p.querySelectorAll('.tm').forEach(t=>t.setAttribute('aria-expanded','false'));o?.remove();if(on)return;b.setAttribute('aria-expanded','true');const w=D[b.dataset.d].w.find(x=>x[0]===b.dataset.t);if(w){const e=document.createElement('p');e.className='df';e.textContent=nice(w[0])+': '+w[1];p.after(e)}},
   flag:b=>{b.setAttribute('aria-pressed',STORE.flag(b.dataset.id));b.lastChild.textContent=b.getAttribute('aria-pressed')==='true'?'Marked to check':'Something look off?'},
-  topic:b=>{topic=b.dataset.k;drawNews();$('n-tp').querySelector('[aria-pressed=true]').focus()},again:()=>{$('n-new').innerHTML='';drawLatest()},
+  topic:b=>{topic=b.dataset.k;drawPicks();$('n-tp').querySelector('[aria-pressed=true]').focus()},again:()=>{$('n-new').innerHTML='';drawLatest()},others:()=>{turn++;drawLive();$('n-new').querySelector('[data-a=others]').focus({preventScroll:true})},
+  study:()=>{const p=study;go('news',p)},another:()=>{lead=null;drawLead();drawPicks()},
   more:()=>{Z.more=true;paint()},less:()=>{Z.more=false;paint()},move:moveSheet,bring:bringIn,
   packed:async()=>{const m=$('mv-m');try{await navigator.clipboard.writeText(packed);m.textContent='Copied. Now open Daily Drop on the other device and paste it there.'}catch{const t=$('mv-t');t.value=packed;t.focus();t.select();m.textContent='Your code is in the box. Copy it from there.'}},
   share:b=>shareSheet(b.dataset.r),shut,pic:b=>getPic(b.dataset.r,b),

@@ -85,6 +85,7 @@ nav button[aria-current=page]{color:var(--plum);box-shadow:inset 0 4px 0 #dca8f2
 @media (max-height:700px) and (max-width:500px){#scene{height:160px}.today .art{width:120px;height:84px}.today .hk{font-size:17px}}
 .look{background:#fff;border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
 .look h2{font-size:19px}
+.st{background:#e9e3ff;border-radius:20px;padding:14px 16px;display:grid;gap:5px;width:100%;text-align:left;font:16px/1.45 var(--body)}.st small{font-size:15px;color:var(--soft)}.st b{font:600 19px/1.22 var(--head)}.st u{color:var(--plum);font:500 17px var(--head);text-underline-offset:3px;margin-top:3px}
 </style>
 <section id="v-today">
   <div id="scene">
@@ -121,12 +122,16 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .kd{display:inline-block;background:#e9e3ff;color:var(--ink);border-radius:9px;padding:1px 9px;margin-right:4px}
 .nw>div{padding:0 16px 16px;display:grid;gap:4px}.nw h3{font-size:16px;color:var(--pink);margin-top:8px}.nw .cq{background:#fff2cf;border-radius:14px;padding:10px 14px;margin-top:10px}.nw .ref{margin:10px 0 8px;overflow-wrap:anywhere}
 .nl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.nl li{background:#fff;border-radius:16px;padding:12px 16px;overflow-wrap:anywhere}.nl a{font-weight:700}
+.nw.ld{padding-top:16px;margin-top:14px}.ld h2{padding:0 16px;font-size:inherit;margin:0}.ld h2 b{font:600 23px/1.2 var(--head);display:block}.ld h2 small{font-family:var(--body);font-weight:400;line-height:1.5}
+.nw button{background:#e9e3ff;justify-self:start;text-align:left}
+.nh{font-size:18px;margin-top:18px}
 .kl{margin:10px 0 0;padding-left:18px}
 </style>
 <section id="v-news" hidden>
-  <div class="band" style="background:#d7dcff"><div class="wrap"><h1>News you could bring to class</h1><p>Real studies about the things social workers do, in plain words. Every one is from a journal where other experts check the work first. No blogs, no ads, no opinion pieces.</p><div class="tp" id="n-tp" role="group" aria-label="Pick a topic"></div><div id="n-l"></div></div></div>
-  <div class="band" style="background:#fff0ae"><div class="wrap"><h2>Just in</h2><p>The newest ones, straight from PubMed, the US government's library of health research. The titles are the journals' own, so they can be hard to read. That's normal. Nobody has put these in plain words yet.</p><div id="n-new" aria-live="polite"></div></div></div>
-  <div class="band"><div class="wrap"><h2>How a study gets on this page</h2><ul class="kl"><li>It's in a peer-reviewed journal and listed on PubMed.</li><li>It hasn't been taken back by the journal.</li><li>The "Just in" list has only two kinds: fair tests, where chance picks the groups, and studies of studies.</li></ul><p style="margin-top:10px">Checked by experts doesn't mean right. One study is one brick. The plain-words ones were written from each study's summary, so read the whole thing before you use it in a paper. None of this is advice for one person or family.</p></div></div>
+  <div class="band" style="background:#d7dcff"><div class="wrap"><h1>News you could bring to class</h1><p>Real studies about the things social workers do. This one's in plain words, and it's a different one each time you come.</p><button data-a="another" style="margin-top:12px">Show me another</button><div id="n-lead" aria-live="polite"></div></div></div>
+  <div class="band" style="background:#fff0ae"><div class="wrap"><h2>Just in</h2><p>The newest articles, straight from PubMed, the US government's library of health research. The titles are the journals' own, so they can be hard to read, and some are about hard things. Nobody has put these in plain words yet.</p><div id="n-new" aria-live="polite"></div></div></div>
+  <div class="band" style="background:#e9e3ff"><div class="wrap"><h2>More in plain words</h2><div class="tp" id="n-tp" role="group" aria-label="Pick a topic"></div><div id="n-l"></div></div></div>
+  <div class="band"><div class="wrap"><h2>How something gets on this page</h2><ul class="kl"><li>It's in a peer-reviewed journal, which means other experts check the work first, and it's listed on PubMed.</li><li>It isn't marked as taken back.</li><li>No blogs, no ads, and no press releases.</li></ul><p style="margin-top:10px">"Just in" is a computer search of 14 social work and related journals. It leaves out letters and editorials, but an ideas paper can slip in, so check what kind of article it is.</p><p style="margin-top:10px">Checked by experts doesn't mean right. One study is one brick. The plain-words ones were written from each study's summary, so read the whole thing before you use it in a paper. None of this is advice for one person or family.</p></div></div>
 </section>
 
 <style>

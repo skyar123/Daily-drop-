@@ -39,6 +39,7 @@ CLUB.LEVELS.forEach((l,i,a)=>{if(i&&l[0]<=a[i-1][0])err('club','levels must go u
   const mine=[p.t,p.ask,p.found,p.care,p.q];for(const t of[...mine,p.title]){if(/[\u2013\u2014]/.test(t))err(W,'has a long dash: '+t.slice(0,50))}for(const t of mine)for(const a of AVOID)if(new RegExp('\\b'+a,'i').test(t))err(W,'uses "'+a+'"');
   if(/\b(proves?|proven that|cures?|guarantee)/i.test([p.t,p.found].join(' ')))err(W,'says more than one study can');
   const n=wordsIn([p.ask,p.found,p.care].join(' ')),g=grade([p.ask,p.found,p.care].join(' '));if(n>170)err(W,n+' words, keep it under 170');if(g>9.5)hm(W,'reads at about grade '+g.toFixed(1))}}
+{const seen=new Set(NEWS.PICKS.map(()=>NEWS.deal().pm));if(seen.size!==NEWS.PICKS.length)err('news','a study came back before the others had a turn')}
 // Offline: the list sw.js keeps has to match the files that go online
 const kept=[...(rd('sw.js').match(/FILES=\[([^\]]*)\]/)?.[1]||'').matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>f!=='./');
 for(const f of kept)if(!fs.existsSync(path.join(root,f)))err('sw.js',f+' is on the offline list but missing');

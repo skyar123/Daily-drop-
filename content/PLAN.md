@@ -39,5 +39,5 @@ SAMHSA, 988lifeline.org, and stopbullying.gov turned away automated reading in D
 1. Look for a review or a fair test on PubMed, in a journal like the ones listed in `news.js`.
 2. Read its whole summary, and more if you can. Check that it hasn't been taken back.
 3. Add it to `PICKS` in `news.js`, near the top. The comment there explains each part.
-4. Take out the oldest ones when the list gets long. About 14 is plenty.
+4. Keep a good mix. The app deals them out at random, so 25 to 40 keeps it feeling new. Past 40, take out the oldest.
 5. Run `npm test`.
